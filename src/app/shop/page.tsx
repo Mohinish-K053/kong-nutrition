@@ -2,8 +2,17 @@ import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/products/product-card";
 import { getProducts } from "@/lib/products";
 
-export default async function ShopPage() {
-  const products = await getProducts();
+interface ShopPageProps {
+  searchParams: Promise<{
+    category?: string;
+  }>;
+}
+
+export default async function ShopPage({
+  searchParams,
+}: ShopPageProps) {
+  const { category } = await searchParams;
+  const products = await getProducts({ category });
 
   return (
     <main className="min-h-screen bg-black text-white">
@@ -29,7 +38,8 @@ export default async function ShopPage() {
           <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">
             <div>
               <p className="text-sm font-semibold text-zinc-400">
-                {products.length} products
+                {products.length}{" "}
+                {category ? `products in ${category.replaceAll("-", " ")}` : "products"}
               </p>
             </div>
 

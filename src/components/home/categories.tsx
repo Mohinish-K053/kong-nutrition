@@ -1,91 +1,108 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, Dumbbell, HeartPulse } from "lucide-react";
 
-const categories = [
-  {
-    name: "PROTEIN",
-    description: "Build, recover, and perform.",
-    href: "/shop?category=protein",
-    number: "01",
-  },
-  {
-    name: "PRE-WORKOUT",
-    description: "Energy and focus for intense training.",
-    href: "/shop?category=pre-workout",
-    number: "02",
-  },
-  {
-    name: "MASS & WEIGHT",
-    description: "Support your calorie and muscle-building goals.",
-    href: "/shop?category=mass-weight",
-    number: "03",
-  },
-  {
-    name: "VITAMINS & WELLNESS",
-    description: "Everyday support beyond the gym.",
-    href: "/shop?category=vitamins-wellness",
-    number: "04",
-  },
-];
+import { createClient } from "@/lib/supabase/server";
 
-export function Categories() {
+const categoryIcons = {
+  "sports-nutrition": Dumbbell,
+  "lifestyle-wellness": HeartPulse,
+} as const;
+
+export async function Categories() {
+  const supabase = await createClient();
+
+  const { data: categories, error } = await supabase
+    .from("categories")
+    .select(`
+      id,
+      name,
+      slug,
+      description,
+      sort_order
+    `)
+    .order("sort_order", { ascending: true });
+
+  if (error) {
+    console.error(
+      "Failed to fetch categories:",
+      JSON.stringify(error, null, 2)
+    );
+  }
+
   return (
-    <section className="border-t border-white/10 bg-zinc-950 py-24">
-      <div className="mx-auto max-w-7xl px-6">
-        <div className="mb-12 flex items-end justify-between gap-6">
+    <section className="border-t border-white/10 bg-zinc-950 px-6 py-20 md:px-10 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="text-sm font-bold tracking-[0.3em] text-red-500">
               SHOP BY CATEGORY
             </p>
 
-            <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
-              FIND YOUR FUEL.
+            <h2 className="mt-4 text-4xl font-black uppercase tracking-tight md:text-6xl">
+              Find Your Fuel
             </h2>
           </div>
 
           <Link
             href="/shop"
-            className="hidden text-sm font-bold text-zinc-400 transition-colors hover:text-red-500 sm:block"
+            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-zinc-400 transition-colors hover:text-white"
           >
-            VIEW ALL PRODUCTS →
+            View All Products
+            <ArrowRight size={16} />
           </Link>
         </div>
 
-        <div className="grid gap-px overflow-hidden border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((category) => (
-            <Link
-              key={category.name}
-              href={category.href}
-              className="group min-h-72 bg-zinc-950 p-6 transition-colors hover:bg-zinc-900"
-            >
-              <div className="flex items-start justify-between">
-                <span className="text-sm font-bold text-zinc-600">
-                  {category.number}
-                </span>
+        {categories && categories.length > 0 ? (
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {categories.map((category) => {
+              const Icon =
+                categoryIcons[
+                  category.slug as keyof typeof categoryIcons
+                ] ?? Dumbbell;
 
-                <ArrowUpRight
-                  size={22}
-                  className="text-zinc-500 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-red-500"
-                />
-              </div>
+              return (
+                <Link
+                  key={category.id}
+                  href={`/shop?category=${category.slug}`}
+                  className="group relative overflow-hidden border border-white/10 bg-black p-8 transition-colors hover:border-red-500 md:p-10"
+                >
+                  <div className="flex min-h-64 flex-col justify-between">
+                    <div className="flex items-start justify-between">
+                      <div className="flex h-14 w-14 items-center justify-center border border-white/10 bg-zinc-950 transition-colors group-hover:border-red-500 group-hover:bg-red-600">
+                        <Icon size={25} />
+                      </div>
 
-              <div className="mt-24">
-                <h3 className="text-2xl font-black">{category.name}</h3>
+                      <ArrowRight
+                        size={22}
+                        className="text-zinc-600 transition-all group-hover:translate-x-1 group-hover:text-red-500"
+                      />
+                    </div>
 
-                <p className="mt-3 max-w-xs text-sm leading-6 text-zinc-500">
-                  {category.description}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+                    <div>
+                      <p className="text-xs font-bold tracking-[0.2em] text-red-500">
+                        CATEGORY
+                      </p>
 
-        <Link
-          href="/shop"
-          className="mt-8 block text-sm font-bold text-zinc-400 transition-colors hover:text-red-500 sm:hidden"
-        >
-          VIEW ALL PRODUCTS →
-        </Link>
+                      <h3 className="mt-3 text-3xl font-black uppercase tracking-tight md:text-4xl">
+                        {category.name}
+                      </h3>
+
+                      {category.description && (
+                        <p className="mt-4 max-w-xl leading-7 text-zinc-400">
+                          {category.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="mt-12 border border-white/10 p-10 text-center text-zinc-400">
+            Categories are currently unavailable.
+          </div>
+        )}
       </div>
     </section>
   );
