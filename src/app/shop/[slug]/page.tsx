@@ -1,3 +1,4 @@
+import { VariantSelector } from "@/components/products/variant-selector";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -235,57 +236,19 @@ export default async function ProductPage({
                         {/* Variants */}
                         {variants.length > 0 && (
                             <div className="mt-8">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-                                    Available Options
-                                </p>
-
-                                <div className="mt-3 space-y-3">
-                                    {variants.map((variant) => {
-                                        const variantPrice =
-                                            variant.sale_price ?? variant.mrp;
-
-                                        return (
-                                            <div
-                                                key={variant.id}
-                                                className="flex items-center justify-between border border-white/10 bg-zinc-950 p-4"
-                                            >
-                                                <div>
-                                                    <p className="font-bold">
-                                                        {variant.flavour || "Standard"}
-                                                    </p>
-
-                                                    <div className="mt-1 flex flex-wrap gap-3 text-sm text-zinc-400">
-                                                        {variant.size_weight && (
-                                                            <span>{variant.size_weight}</span>
-                                                        )}
-
-                                                        {variant.servings && (
-                                                            <span>{variant.servings} servings</span>
-                                                        )}
-
-                                                        <span>SKU: {variant.sku}</span>
-                                                    </div>
-                                                </div>
-
-                                                <div className="text-right">
-                                                    <p className="font-bold">
-                                                        {formatPrice(variantPrice)}
-                                                    </p>
-
-                                                    <p className="mt-1 text-xs font-semibold text-zinc-500">
-                                                        Available
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
+                                <VariantSelector
+                                    productId={product.id}
+                                    productName={product.name}
+                                    slug={product.slug}
+                                    basePrice={price ?? 0}
+                                    variants={variants}
+                                />
                             </div>
                         )}
 
                         {/* Actions */}
                         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                            {price !== null && (
+                            {variants.length === 0 && price !== null && (
                                 <AddToCartButton
                                     productId={product.id}
                                     name={product.name}

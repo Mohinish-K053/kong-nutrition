@@ -7,6 +7,7 @@ import { useCartStore } from "@/store/cart";
 
 interface AddToCartButtonProps {
   productId: string;
+  variantId?: string;
   name: string;
   slug: string;
   price: number;
@@ -14,6 +15,7 @@ interface AddToCartButtonProps {
 
 export function AddToCartButton({
   productId,
+  variantId,
   name,
   slug,
   price,
@@ -23,6 +25,7 @@ export function AddToCartButton({
   function handleAddToCart() {
     addItem({
       productId,
+      variantId,
       name,
       slug,
       price,
@@ -31,11 +34,7 @@ export function AddToCartButton({
   }
 
   return (
-    <Button
-      type="button"
-      className="flex-1"
-      onClick={handleAddToCart}
-    >
+    <Button type="button" className="flex-1" onClick={handleAddToCart}>
       <ShoppingBag className="mr-2" size={18} />
       Add to Cart
     </Button>

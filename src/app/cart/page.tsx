@@ -55,7 +55,7 @@ export default function CartPage() {
                     <div className="space-y-4">
                         {items.map((item) => (
                             <div
-                                key={item.productId}
+                                key={`${item.productId}-${item.variantId ?? "default"}`}
                                 className="flex gap-5 border border-white/10 bg-zinc-950 p-5"
                             >
                                 <div className="flex h-28 w-28 shrink-0 items-center justify-center bg-zinc-900">
@@ -80,7 +80,7 @@ export default function CartPage() {
                                         <button
                                             type="button"
                                             aria-label={`Remove ${item.name}`}
-                                            onClick={() => removeItem(item.productId)}
+                                            onClick={() => removeItem(item.productId, item.variantId)}
                                             className="text-zinc-500 transition hover:text-red-500"
                                         >
                                             <Trash2 size={18} />
@@ -94,6 +94,7 @@ export default function CartPage() {
                                             onClick={() =>
                                                 updateQuantity(
                                                     item.productId,
+                                                    item.variantId,
                                                     item.quantity - 1
                                                 )
                                             }
@@ -112,6 +113,7 @@ export default function CartPage() {
                                             onClick={() =>
                                                 updateQuantity(
                                                     item.productId,
+                                                    item.variantId,
                                                     item.quantity + 1
                                                 )
                                             }
