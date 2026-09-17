@@ -1,4 +1,10 @@
 import { z } from "zod";
+import { NextResponse } from "next/server";
+
+import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { razorpay } from "@/lib/razorpay";
+
 const checkoutSchema = z.object({
     customer: z.object({
         fullName: z.string().trim().min(2).max(100),
@@ -25,10 +31,6 @@ const checkoutSchema = z.object({
         .min(1)
         .max(50),
 });
-import { NextResponse } from "next/server";
-
-import { createAdminClient } from "@/lib/supabase/admin";
-import { razorpay } from "@/lib/razorpay";
 
 interface CheckoutItem {
     productId: string;
@@ -65,6 +67,22 @@ function generateOrderNumber() {
 
 export async function POST(request: Request) {
     try {
+        /*
+         * Get the current authenticated customer.
+         *
+         * This is optional because guest checkout is still supported.
+         */
+        const authClient = await createClient();
+
+        const {
+            data: { user },
+        } = await authClient.auth.getUser();
+
+        /*
+         * Admin client is used for trusted order/catalog operations.
+         */
+        const supabase = createAdminClient();
+
         const rawBody = await request.json();
 
         const parsedBody = checkoutSchema.safeParse(rawBody);
@@ -104,25 +122,12 @@ export async function POST(request: Request) {
             );
         }
 
-        if (
-            body.paymentMethod !== "cod" &&
-            body.paymentMethod !== "online"
-        ) {
-            return NextResponse.json(
-                { error: "Invalid payment method." },
-                { status: 400 }
-            );
-        }
-
-        const supabase = createAdminClient();
-
         /*
          * Verify every cart item against the database.
          *
-         * Prices sent by the browser are never trusted.
-         * Variant prices come directly from product_variants.
+         * Browser prices are never trusted.
+         * Actual prices are read from the database.
          */
-
         const productIds = [
             ...new Set(body.items.map((item) => item.productId)),
         ];
@@ -142,12 +147,12 @@ export async function POST(request: Request) {
             await supabase
                 .from("products")
                 .select(`
-          id,
-          name,
-          mrp,
-          sale_price,
-          is_published
-        `)
+                    id,
+                    name,
+                    mrp,
+                    sale_price,
+                    is_published
+                `)
                 .in("id", productIds)
                 .eq("is_published", true);
 
@@ -181,15 +186,15 @@ export async function POST(request: Request) {
                 ? await supabase
                     .from("product_variants")
                     .select(`
-              id,
-              product_id,
-              sku,
-              flavour,
-              size_weight,
-              servings,
-              mrp,
-              sale_price
-            `)
+                        id,
+                        product_id,
+                        sku,
+                        flavour,
+                        size_weight,
+                        servings,
+                        mrp,
+                        sale_price
+                    `)
                     .in("id", variantIds)
                 : { data: [], error: null };
 
@@ -322,9 +327,11 @@ export async function POST(request: Request) {
         const orderNumber = generateOrderNumber();
 
         /*
-         * Save the delivery address.
+         * Save delivery address.
+         *
+         * Authenticated customers get their user ID.
+         * Guests remain supported with user_id = null.
          */
-
         const { data: address, error: addressError } =
             await supabase
                 .from("addresses")
@@ -336,7 +343,7 @@ export async function POST(request: Request) {
                     city: body.customer.city.trim(),
                     state: body.customer.state.trim(),
                     pincode: body.customer.pincode.trim(),
-                    user_id: null,
+                    user_id: user?.id ?? null,
                     is_default: false,
                 })
                 .select("id")
@@ -355,15 +362,14 @@ export async function POST(request: Request) {
         }
 
         /*
-         * Create the KONG order in our database.
+         * Create the KONG order.
          */
-
         const { data: order, error: orderError } =
             await supabase
                 .from("orders")
                 .insert({
                     order_number: orderNumber,
-                    user_id: null,
+                    user_id: user?.id ?? null,
                     address_id: address.id,
                     subtotal,
                     discount,
@@ -393,9 +399,8 @@ export async function POST(request: Request) {
         }
 
         /*
-         * Save the verified order items.
+         * Save verified order items.
          */
-
         const orderItems = verifiedItems.map((item) => ({
             order_id: order.id,
             variant_id: item.variantId,
@@ -429,7 +434,6 @@ export async function POST(request: Request) {
         /*
          * COD orders finish here.
          */
-
         if (body.paymentMethod === "cod") {
             return NextResponse.json({
                 success: true,
@@ -441,11 +445,10 @@ export async function POST(request: Request) {
         }
 
         /*
-         * For online payment, create the Razorpay order.
+         * Create Razorpay order.
          *
-         * Razorpay expects the amount in paise.
+         * Razorpay expects amount in paise.
          */
-
         const razorpayOrder = await razorpay.orders.create({
             amount: Math.round(total * 100),
             currency: "INR",
@@ -459,9 +462,8 @@ export async function POST(request: Request) {
         });
 
         /*
-         * Save Razorpay's order ID against our KONG order.
+         * Save Razorpay order ID.
          */
-
         const { error: updateOrderError } =
             await supabase
                 .from("orders")
