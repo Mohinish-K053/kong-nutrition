@@ -1,18 +1,51 @@
-import { Button } from "@/components/ui/button";
+
 import { ProductCard } from "@/components/products/product-card";
 import { getProducts } from "@/lib/products";
+import { ShopSort } from "@/components/products/shop-sort";
+import { createClient } from "@/lib/supabase/server";
+import { ShopFilters } from "@/components/products/shop-filters";
 
 interface ShopPageProps {
   searchParams: Promise<{
     category?: string;
+    q?: string;
+    sort?: string;
+    minPrice?: string;
+    maxPrice?: string;
   }>;
 }
 
 export default async function ShopPage({
   searchParams,
 }: ShopPageProps) {
-  const { category } = await searchParams;
-  const products = await getProducts({ category });
+  const {
+    category,
+    q,
+    sort,
+    minPrice,
+    maxPrice,
+  } = await searchParams;
+
+  const products = await getProducts({
+    category,
+    query: q,
+    sort,
+    minPrice: minPrice
+      ? Number(minPrice)
+      : undefined,
+    maxPrice: maxPrice
+      ? Number(maxPrice)
+      : undefined,
+  });
+
+  const supabase = await createClient();
+
+  const { data: categories } = await supabase
+    .from("categories")
+    .select("id, name, slug")
+    .order("sort_order", {
+      ascending: true,
+    });
 
   return (
     <main className="min-h-screen bg-black text-white">
@@ -39,13 +72,23 @@ export default async function ShopPage({
             <div>
               <p className="text-sm font-semibold text-zinc-400">
                 {products.length}{" "}
-                {category ? `products in ${category.replaceAll("-", " ")}` : "products"}
+                {category
+                  ? `products in ${category.replaceAll("-", " ")}`
+                  : "products"}
               </p>
+
+              {q && (
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-red-500">
+                  Search: {q}
+                </p>
+              )}
             </div>
 
-            <Button variant="outline" type="button">
-              Filters
-            </Button>
+            <div className="flex flex-wrap items-center gap-3">
+              <ShopSort />
+
+              <ShopFilters categories={categories ?? []} />
+            </div>
           </div>
 
           {products.length === 0 ? (
@@ -60,18 +103,16 @@ export default async function ShopPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-              {products.map((product) => {
-                return (
-                  <ProductCard
-                    key={product.id}
-                    id={product.id}
-                    name={product.name}
-                    category="KONG NUTRITION"
-                    price={product.sale_price ?? product.mrp ?? null}
-                    href={`/shop/${product.slug}`}
-                  />
-                );
-              })}
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  id={product.id}
+                  name={product.name}
+                  category="KONG NUTRITION"
+                  price={product.sale_price ?? product.mrp ?? null}
+                  href={`/shop/${product.slug}`}
+                />
+              ))}
             </div>
           )}
         </div>

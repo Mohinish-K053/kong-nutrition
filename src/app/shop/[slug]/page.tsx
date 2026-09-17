@@ -6,6 +6,8 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
 import { createClient } from "@/lib/supabase/server";
+import { RelatedProducts } from "@/components/products/related-products";
+import { ProductGallery } from "@/components/products/product-gallery";
 
 interface ProductPageProps {
     params: Promise<{ slug: string }>;
@@ -22,6 +24,7 @@ async function getProduct(slug: string) {
       name,
       slug,
       brand_display_name,
+      category_id,
       goal_tags,
       short_description,
       long_description,
@@ -142,60 +145,10 @@ export default async function ProductPage({
 
                 <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
                     {/* Product media */}
-                    <div>
-                        <div className="relative aspect-square overflow-hidden border border-white/10 bg-zinc-900">
-                            {images[0]?.image_url ? (
-                                <img
-                                    src={images[0].image_url}
-                                    alt={images[0].alt_text ?? product.name}
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <div className="flex h-full items-center justify-center bg-linear-to-br from-zinc-800 to-black">
-                                    <span className="text-7xl font-black tracking-tight text-white/10">
-                                        KONG
-                                    </span>
-                                </div>
-                            )}
-
-                            <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-                                {product.is_bestseller && (
-                                    <span className="bg-red-600 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-                                        Bestseller
-                                    </span>
-                                )}
-
-                                {product.is_new_launch && (
-                                    <span className="bg-white px-3 py-1 text-xs font-bold uppercase tracking-wider text-black">
-                                        New
-                                    </span>
-                                )}
-
-                                {product.is_limited_edition && (
-                                    <span className="border border-white/30 bg-black/70 px-3 py-1 text-xs font-bold uppercase tracking-wider">
-                                        Limited
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        {images.length > 1 && (
-                            <div className="mt-4 grid grid-cols-4 gap-3">
-                                {images.slice(0, 4).map((image) => (
-                                    <div
-                                        key={image.id}
-                                        className="aspect-square overflow-hidden border border-white/10 bg-zinc-900"
-                                    >
-                                        <img
-                                            src={image.image_url}
-                                            alt={image.alt_text ?? product.name}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <ProductGallery
+                        productName={product.name}
+                        images={images}
+                    />
 
                     {/* Product information */}
                     <div className="flex flex-col">
@@ -437,6 +390,11 @@ export default async function ProductPage({
                         )}
                     </section>
                 )}
+                 {/* Related Products */}
+            <RelatedProducts
+                productId={product.id}
+                categoryId={product.category_id}
+            />
             </div>
         </main>
     );

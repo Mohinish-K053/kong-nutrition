@@ -2,6 +2,10 @@ import { createClient } from "@/lib/supabase/server";
 
 interface GetProductsOptions {
   category?: string;
+  query?: string;
+  sort?: string;
+  minPrice?: number;
+  maxPrice?: number;
 }
 
 export async function getProducts(
@@ -27,8 +31,7 @@ export async function getProducts(
         slug
       )
     `)
-    .eq("is_published", true)
-    .order("created_at", { ascending: true });
+    .eq("is_published", true);
 
   if (options.category) {
     const { data: category, error: categoryError } =
@@ -50,6 +53,59 @@ export async function getProducts(
     query = query.eq("category_id", category.id);
   }
 
+  if (options.query) {
+    const searchTerm = options.query
+      .trim()
+      .replace(/[%_,]/g, " ");
+
+    if (searchTerm) {
+      query = query.or(
+        `name.ilike.%${searchTerm}%,brand_display_name.ilike.%${searchTerm}%,product_code.ilike.%${searchTerm}%`
+      );
+    }
+  }
+
+  if (
+    options.minPrice !== undefined &&
+    Number.isFinite(options.minPrice)
+  ) {
+    query = query.gte("sale_price", options.minPrice);
+  }
+
+  if (
+    options.maxPrice !== undefined &&
+    Number.isFinite(options.maxPrice)
+  ) {
+    query = query.lte("sale_price", options.maxPrice);
+  }
+
+  switch (options.sort) {
+    case "price-asc":
+      query = query.order("sale_price", {
+        ascending: true,
+        nullsFirst: false,
+      });
+      break;
+
+    case "price-desc":
+      query = query.order("sale_price", {
+        ascending: false,
+        nullsFirst: false,
+      });
+      break;
+
+    case "name":
+      query = query.order("name", {
+        ascending: true,
+      });
+      break;
+
+    default:
+      query = query.order("created_at", {
+        ascending: true,
+      });
+  }
+
   const { data, error } = await query;
 
   if (error) {
@@ -60,14 +116,6 @@ export async function getProducts(
 
     return [];
   }
-
-  console.log(
-    "Products loaded:",
-    data?.length ?? 0,
-    options.category
-      ? `for category ${options.category}`
-      : "for all categories"
-  );
 
   return data ?? [];
 }

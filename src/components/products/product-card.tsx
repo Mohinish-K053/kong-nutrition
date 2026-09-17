@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
-
+import { useWishlistStore } from "@/store/wishlist";
 import { useCartStore } from "@/store/cart";
 
 export interface ProductCardProps {
@@ -50,6 +50,16 @@ export function ProductCard({
       setAdded(false);
     }, 1500);
   }
+  const wishlistIds = useWishlistStore(
+    (state) => state.productIds
+  );
+
+  const toggleWishlist = useWishlistStore(
+    (state) => state.toggle
+  );
+
+  const isWishlisted =
+    id ? wishlistIds.includes(id) : false;
 
   return (
     <article className="group relative">
@@ -77,14 +87,28 @@ export function ProductCard({
 
           <button
             type="button"
-            aria-label={`Add ${name} to wishlist`}
-            className="absolute right-3 top-3 rounded-full border border-white/10 bg-black/60 p-2 text-white backdrop-blur transition hover:border-red-500 hover:text-red-500"
+            aria-label={
+              isWishlisted
+                ? `Remove ${name} from wishlist`
+                : `Add ${name} to wishlist`
+            }
+            className={`absolute right-3 top-3 rounded-full border bg-black/60 p-2 backdrop-blur transition ${isWishlisted
+                ? "border-red-500 text-red-500"
+                : "border-white/10 text-white hover:border-red-500 hover:text-red-500"
+              }`}
             onClick={(event) => {
               event.preventDefault();
               event.stopPropagation();
+
+              if (id) {
+                toggleWishlist(id);
+              }
             }}
           >
-            <Heart size={18} />
+            <Heart
+              size={18}
+              fill={isWishlisted ? "currentColor" : "none"}
+            />
           </button>
         </div>
       </Link>
@@ -105,11 +129,10 @@ export function ProductCard({
             type="button"
             aria-label={`Add ${name} to cart`}
             disabled={price === null}
-            className={`shrink-0 rounded-full border p-2 transition ${
-              added
+            className={`shrink-0 rounded-full border p-2 transition ${added
                 ? "border-green-500 bg-green-500 text-white"
                 : "border-white/10 text-white hover:border-red-500 hover:bg-red-600"
-            } disabled:cursor-not-allowed disabled:opacity-40`}
+              } disabled:cursor-not-allowed disabled:opacity-40`}
             onClick={handleAddToCart}
           >
             {added ? <Check size={18} /> : <ShoppingBag size={18} />}
