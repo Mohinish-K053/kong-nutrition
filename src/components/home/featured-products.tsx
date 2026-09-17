@@ -40,7 +40,7 @@ export function FeaturedProducts() {
               FEATURED PRODUCTS
             </p>
 
-            <h2 className="mt-4 text-4xl font-black tracking-tight md:text-5xl">
+            <h2 className="mt-4 text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-5xl">
               BUILT TO PERFORM.
             </h2>
           </div>

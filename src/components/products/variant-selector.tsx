@@ -73,10 +73,11 @@ export function VariantSelector({
                             key={variant.id}
                             type="button"
                             onClick={() => setSelectedVariantId(variant.id)}
-                            className={`flex w-full items-center justify-between gap-4 border p-4 text-left transition ${isSelected
+                            className={`flex w-full items-center justify-between gap-4 border p-4 text-left transition ${
+                                isSelected
                                     ? "border-red-500 bg-red-500/10"
                                     : "border-white/10 bg-zinc-950 hover:border-white/30"
-                                }`}
+                            }`}
                         >
                             <div>
                                 <p className="font-bold text-white">
@@ -113,7 +114,13 @@ export function VariantSelector({
                     <AddToCartButton
                         productId={productId}
                         variantId={selectedVariant.id}
-                        name={`${productName}${selectedVariant.flavour ? ` — ${selectedVariant.flavour}` : ""}${selectedVariant.size_weight ? ` — ${selectedVariant.size_weight}` : ""}`}
+                        variantLabel={[
+                            selectedVariant.flavour,
+                            selectedVariant.size_weight,
+                        ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        name={productName}
                         slug={slug}
                         price={selectedPrice}
                     />

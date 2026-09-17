@@ -55,7 +55,7 @@ export default async function ShopPage({
             KONG NUTRITION
           </p>
 
-          <h1 className="mt-4 max-w-3xl text-5xl font-black uppercase tracking-tight md:text-7xl">
+          <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight sm:text-5xl uppercase tracking-tight md:text-7xl">
             Shop Performance Nutrition
           </h1>
 

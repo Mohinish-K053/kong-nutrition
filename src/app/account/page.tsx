@@ -46,7 +46,7 @@ export default async function AccountPage() {
             My Account
           </p>
 
-          <h1 className="mt-3 text-4xl font-black uppercase md:text-5xl">
+          <h1 className="mt-3 wrap-break-words text-3xl font-black uppercase leading-tight sm:text-4xl md:text-5xl">
             Welcome Back
           </h1>
 

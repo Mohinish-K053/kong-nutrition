@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight, Target } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -25,7 +26,7 @@ export default async function GoalsPage() {
           KONG NUTRITION
         </p>
 
-        <h1 className="mt-4 text-5xl font-black uppercase md:text-7xl">
+        <h1 className="mt-4 text-4xl font-black leading-tight sm:text-5xl uppercase md:text-7xl">
           Shop By Goal
         </h1>
 
@@ -40,7 +41,7 @@ export default async function GoalsPage() {
               <Link
                 key={goal}
                 href={`/shop?q=${encodeURIComponent(goal)}`}
-                className="border border-white/10 bg-zinc-950 p-8 transition-colors hover:border-red-500"
+                className="group border border-white/10 bg-zinc-950 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-red-500 hover:bg-zinc-900"
               >
                 <p className="text-xs font-bold tracking-[0.2em] text-red-500">
                   GOAL
@@ -49,14 +50,53 @@ export default async function GoalsPage() {
                 <h2 className="mt-3 text-2xl font-black uppercase">
                   {goal}
                 </h2>
+
+                <div className="mt-6 flex items-center text-sm font-bold text-zinc-400 transition-colors group-hover:text-white">
+                  Explore Products
+                  <ArrowRight
+                    size={17}
+                    className="ml-2 transition-transform group-hover:translate-x-1"
+                  />
+                </div>
               </Link>
             ))}
           </div>
         ) : (
-          <div className="mt-12 border border-white/10 p-10 text-zinc-400">
-            Goal information will appear here as catalog
-            goal data becomes available.
-          </div>
+          <section className="mt-12 overflow-hidden border border-white/10 bg-zinc-950">
+            <div className="grid md:grid-cols-[160px_1fr]">
+              <div className="flex items-center justify-center border-b border-white/10 p-8 md:border-b-0 md:border-r">
+                <Target
+                  size={56}
+                  strokeWidth={1.5}
+                  className="text-red-500"
+                />
+              </div>
+
+              <div className="p-8 md:p-10">
+                <p className="text-xs font-bold tracking-[0.25em] text-red-500">
+                  GOAL CATALOG
+                </p>
+
+                <h2 className="mt-3 text-2xl font-black uppercase md:text-3xl">
+                  Goals Are Being Configured
+                </h2>
+
+                <p className="mt-4 max-w-2xl leading-7 text-zinc-400">
+                  Goal-based product recommendations will appear
+                  here once goal information is configured in the
+                  KONG catalog.
+                </p>
+
+                <Link
+                  href="/shop"
+                  className="mt-7 inline-flex items-center rounded-md bg-red-600 px-6 py-3 font-bold transition-colors hover:bg-red-500"
+                >
+                  Explore All Products
+                  <ArrowRight size={18} className="ml-2" />
+                </Link>
+              </div>
+            </div>
+          </section>
         )}
       </div>
     </main>

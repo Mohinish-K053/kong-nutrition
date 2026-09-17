@@ -6,7 +6,7 @@ export default function BundlesPage() {
           KONG NUTRITION
         </p>
 
-        <h1 className="mt-4 text-5xl font-black uppercase md:text-7xl">
+        <h1 className="mt-4 text-4xl font-black leading-tight sm:text-5xl uppercase md:text-7xl">
           Bundles
         </h1>
 

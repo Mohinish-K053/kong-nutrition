@@ -118,7 +118,7 @@ export function ProductCard({
           {category}
         </p>
 
-        <div className="mt-2 flex items-start justify-between gap-4">
+        <div className="mt-2 flex-1 min-w-0 items-start justify-between gap-4">
           <Link href={href}>
             <h3 className="text-lg font-black transition-colors group-hover:text-red-500">
               {name}

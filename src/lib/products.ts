@@ -26,6 +26,7 @@ export async function getProducts(
       catalog_status,
       is_published,
       category_id,
+      goal_tags,
       categories (
         name,
         slug
@@ -33,13 +34,13 @@ export async function getProducts(
     `)
     .eq("is_published", true);
 
+  // Category filter
   if (options.category) {
-    const { data: category, error: categoryError } =
-      await supabase
-        .from("categories")
-        .select("id, name, slug")
-        .eq("slug", options.category)
-        .single();
+    const { data: category, error: categoryError } = await supabase
+      .from("categories")
+      .select("id, name, slug")
+      .eq("slug", options.category)
+      .single();
 
     if (categoryError || !category) {
       console.error(
@@ -53,18 +54,68 @@ export async function getProducts(
     query = query.eq("category_id", category.id);
   }
 
+  // Search by product name, brand, product code, or goal
   if (options.query) {
     const searchTerm = options.query
       .trim()
-      .replace(/[%_,]/g, " ");
+      .toLowerCase();
 
     if (searchTerm) {
-      query = query.or(
-        `name.ilike.%${searchTerm}%,brand_display_name.ilike.%${searchTerm}%,product_code.ilike.%${searchTerm}%`
-      );
+      const { data: searchableProducts, error: searchError } =
+        await supabase
+          .from("products")
+          .select(`
+            id,
+            name,
+            brand_display_name,
+            product_code,
+            goal_tags
+          `)
+          .eq("is_published", true);
+
+      if (searchError) {
+        console.error(
+          "Failed to search products:",
+          JSON.stringify(searchError, null, 2)
+        );
+
+        return [];
+      }
+
+      const matchingIds = (searchableProducts ?? [])
+        .filter((product) => {
+          const name = String(product.name ?? "").toLowerCase();
+          const brand = String(
+            product.brand_display_name ?? ""
+          ).toLowerCase();
+          const productCode = String(
+            product.product_code ?? ""
+          ).toLowerCase();
+
+          const goalTags = Array.isArray(product.goal_tags)
+            ? product.goal_tags
+                .map((tag) => String(tag).toLowerCase())
+                .join(" ")
+            : String(product.goal_tags ?? "").toLowerCase();
+
+          return (
+            name.includes(searchTerm) ||
+            brand.includes(searchTerm) ||
+            productCode.includes(searchTerm) ||
+            goalTags.includes(searchTerm)
+          );
+        })
+        .map((product) => product.id);
+
+      if (matchingIds.length === 0) {
+        return [];
+      }
+
+      query = query.in("id", matchingIds);
     }
   }
 
+  // Minimum price
   if (
     options.minPrice !== undefined &&
     Number.isFinite(options.minPrice)
@@ -72,6 +123,7 @@ export async function getProducts(
     query = query.gte("sale_price", options.minPrice);
   }
 
+  // Maximum price
   if (
     options.maxPrice !== undefined &&
     Number.isFinite(options.maxPrice)
@@ -79,6 +131,7 @@ export async function getProducts(
     query = query.lte("sale_price", options.maxPrice);
   }
 
+  // Sorting
   switch (options.sort) {
     case "price-asc":
       query = query.order("sale_price", {

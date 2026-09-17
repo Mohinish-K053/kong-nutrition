@@ -150,13 +150,13 @@ export default function CheckoutPage() {
                     Back to Cart
                 </Link>
 
-                <h1 className="mt-8 text-5xl font-black uppercase">
+                <h1 className="mt-8 text-4xl font-black uppercase leading-tight sm:text-5xl">
                     Checkout
                 </h1>
 
                 <form
                     onSubmit={handleSubmit}
-                    className="mt-12 grid gap-10 lg:grid-cols-[1fr_380px]"
+                    className="mt-10 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10"
                 >
                     {errorMessage && (
                         <div

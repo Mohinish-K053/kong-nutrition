@@ -38,7 +38,7 @@ export async function Categories() {
               SHOP BY CATEGORY
             </p>
 
-            <h2 className="mt-4 text-4xl font-black uppercase tracking-tight md:text-6xl">
+            <h2 className="mt-4 text-3xl font-black uppercase leading-tight tracking-tight sm:text-4xl md:text-6xl">
               Find Your Fuel
             </h2>
           </div>

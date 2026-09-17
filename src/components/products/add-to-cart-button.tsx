@@ -8,6 +8,7 @@ import { useCartStore } from "@/store/cart";
 interface AddToCartButtonProps {
   productId: string;
   variantId?: string;
+  variantLabel?: string;
   name: string;
   slug: string;
   price: number;
@@ -16,6 +17,7 @@ interface AddToCartButtonProps {
 export function AddToCartButton({
   productId,
   variantId,
+  variantLabel,
   name,
   slug,
   price,
@@ -27,6 +29,7 @@ export function AddToCartButton({
       productId,
       variantId,
       name,
+      variantLabel,
       slug,
       price,
       quantity: 1,

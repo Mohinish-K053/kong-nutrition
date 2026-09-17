@@ -1,7 +1,9 @@
 import { VariantSelector } from "@/components/products/variant-selector";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Heart, ShieldCheck } from "lucide-react";
+
+import { WishlistButton } from "@/components/products/wishlist-button";
 
 import { Button } from "@/components/ui/button";
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
@@ -143,7 +145,7 @@ export default async function ProductPage({
                     Back to Shop
                 </Link>
 
-                <div className="mt-10 grid gap-10 lg:grid-cols-2 lg:gap-16">
+                <div className="mt-10 min-w-0 grid gap-10 lg:grid-cols-2 lg:gap-16">
                     {/* Product media */}
                     <ProductGallery
                         productName={product.name}
@@ -156,7 +158,7 @@ export default async function ProductPage({
                             {category?.name ?? "KONG NUTRITION"}
                         </p>
 
-                        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight md:text-6xl">
+                        <h1 className="mt-4 wrap-break-words text-3xl font-black uppercase leading-tight tracking-tight sm:text-4xl md:text-6xl">
                             {product.name}
                         </h1>
 
@@ -173,17 +175,24 @@ export default async function ProductPage({
                         )}
 
                         <div className="mt-8 flex items-center gap-4">
-                            <span className="text-3xl font-black">
-                                {formatPrice(price)}
-                            </span>
+                            <div className="flex min-w-0 flex-wrap items-center gap-4">
+                                <span className="text-3xl font-black">
+                                    {formatPrice(price)}
+                                </span>
 
-                            {product.sale_price !== null &&
-                                product.mrp !== null &&
-                                product.sale_price < product.mrp && (
-                                    <span className="text-lg text-zinc-500 line-through">
-                                        {formatPrice(product.mrp)}
-                                    </span>
-                                )}
+                                {product.sale_price !== null &&
+                                    product.mrp !== null &&
+                                    product.sale_price < product.mrp && (
+                                        <span className="text-lg text-zinc-500 line-through">
+                                            {formatPrice(product.mrp)}
+                                        </span>
+                                    )}
+                            </div>
+
+                            <WishlistButton
+                                productId={product.id}
+                                productName={product.name}
+                            />
                         </div>
 
                         {/* Variants */}
@@ -217,7 +226,7 @@ export default async function ProductPage({
                         </div>
 
                         {/* Product metadata */}
-                        <div className="mt-10 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-2">
+                        <div className="mt-10 min-w-0 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-2">
                             <div>
                                 <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                                     Product Code
@@ -231,8 +240,8 @@ export default async function ProductPage({
                                 <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
                                     Availability
                                 </p>
-                                <p className="mt-2 font-semibold">
-                                    {product.stock_status ?? "Available"}
+                                <p className="mt-2 font-semibold text-zinc-300">
+                                    Inventory tracking not configured
                                 </p>
                             </div>
                         </div>
@@ -261,7 +270,7 @@ export default async function ProductPage({
 
                 {/* Product details */}
                 <section className="mt-20 border-t border-white/10 pt-16">
-                    <div className="grid gap-16 lg:grid-cols-2">
+                    <div className="grid gap-16 min-w-0 lg:grid-cols-2">
                         <div>
                             <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-500">
                                 Product Details
@@ -364,7 +373,7 @@ export default async function ProductPage({
 
                 {/* Usage & warnings */}
                 {(product.how_to_use || product.warnings) && (
-                    <section className="mt-20 grid gap-6 border-t border-white/10 pt-16 md:grid-cols-2">
+                    <section className="mt-20 min-w-0 grid gap-6 border-t border-white/10 pt-16 md:grid-cols-2">
                         {product.how_to_use && (
                             <div className="border border-white/10 bg-zinc-950 p-8">
                                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-500">
@@ -390,11 +399,11 @@ export default async function ProductPage({
                         )}
                     </section>
                 )}
-                 {/* Related Products */}
-            <RelatedProducts
-                productId={product.id}
-                categoryId={product.category_id}
-            />
+                {/* Related Products */}
+                <RelatedProducts
+                    productId={product.id}
+                    categoryId={product.category_id}
+                />
             </div>
         </main>
     );

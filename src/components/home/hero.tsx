@@ -13,7 +13,7 @@ export function Hero() {
             ENGINEERED FOR PERFORMANCE
           </p>
 
-          <h1 className="text-5xl font-black leading-[0.95] tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
+          <h1 className="text-4xl font-black leading-[0.95] tracking-tight sm:text-5xl md:text-7xl lg:text-8xl">
             FUEL YOUR
             <br />
             <span className="text-red-500">NEXT LEVEL.</span>

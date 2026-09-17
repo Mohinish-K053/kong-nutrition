@@ -30,6 +30,7 @@ export function SearchAutocomplete({
 
     if (query.length < 2) {
       setResults([]);
+      setLoading(false);
       return;
     }
 
@@ -88,13 +89,18 @@ export function SearchAutocomplete({
     window.location.href = `/shop?q=${encodeURIComponent(query)}`;
   }
 
+  const showDropdown = value.trim().length >= 2;
+
   return (
     <div className="relative w-full">
       <form
         onSubmit={handleSubmit}
         className="flex items-center gap-2"
       >
-        <Search size={18} className="shrink-0 text-zinc-500" />
+        <Search
+          size={18}
+          className="shrink-0 text-zinc-500"
+        />
 
         <input
           autoFocus
@@ -102,20 +108,34 @@ export function SearchAutocomplete({
           onChange={(event) => onChange(event.target.value)}
           placeholder="Search products..."
           aria-label="Search products"
+          autoComplete="off"
           className="min-w-0 flex-1 bg-transparent py-2 text-sm text-white outline-none placeholder:text-zinc-600"
         />
 
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close search"
-          className="rounded-full p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
-        >
-          <X size={18} />
-        </button>
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            aria-label="Clear search"
+            className="rounded-full p-1 text-zinc-500 transition hover:bg-white/10 hover:text-white"
+          >
+            <X size={16} />
+          </button>
+        )}
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close search"
+            className="rounded-full p-1 text-zinc-400 transition hover:bg-white/10 hover:text-white"
+          >
+            <X size={18} />
+          </button>
+        )}
       </form>
 
-      {value.trim().length >= 2 && (
+      {showDropdown && (
         <div className="absolute left-0 right-0 top-full z-70 mt-3 overflow-hidden border border-white/10 bg-zinc-950 shadow-2xl">
           {loading ? (
             <div className="px-4 py-5 text-sm text-zinc-500">
@@ -135,7 +155,7 @@ export function SearchAutocomplete({
                     className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 transition-colors last:border-b-0 hover:bg-white/5"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-bold">
+                      <p className="truncate font-bold text-white">
                         {product.name}
                       </p>
 
@@ -158,7 +178,7 @@ export function SearchAutocomplete({
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="w-full px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-red-500 hover:bg-red-500/10"
+                className="w-full border-t border-white/10 px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-red-500 transition-colors hover:bg-red-500/10"
               >
                 View all search results
               </button>

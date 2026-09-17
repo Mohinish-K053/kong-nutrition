@@ -24,7 +24,7 @@ export default function CartPage() {
                         YOUR CART
                     </p>
 
-                    <h1 className="mt-4 text-5xl font-black uppercase">
+                    <h1 className="mt-4 text-4xl font-black uppercase leading-tight sm:text-5xl">
                         Your cart is empty
                     </h1>
 
@@ -62,7 +62,7 @@ export default function CartPage() {
                                     <span className="font-black text-white/10">KONG</span>
                                 </div>
 
-                                <div className="flex flex-1 flex-col justify-between gap-4">
+                                <div className="min-w-0 flex-1 justify-between gap-4">
                                     <div className="flex justify-between gap-4">
                                         <div>
                                             <Link
@@ -71,6 +71,12 @@ export default function CartPage() {
                                             >
                                                 {item.name}
                                             </Link>
+
+                                            {item.variantLabel && (
+                                                <p className="mt-2 text-sm font-semibold text-zinc-400">
+                                                    {item.variantLabel}
+                                                </p>
+                                            )}
 
                                             <p className="mt-2 text-sm text-zinc-500">
                                                 ₹{item.price.toLocaleString("en-IN")} each

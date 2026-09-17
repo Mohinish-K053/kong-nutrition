@@ -98,6 +98,20 @@ export async function POST(request: Request) {
 
         const body = parsedBody.data;
 
+        const cartLineKeys = body.items.map(
+            (item) => `${item.productId}:${item.variantId ?? "default"}`
+        );
+
+        if (new Set(cartLineKeys).size !== cartLineKeys.length) {
+            return NextResponse.json(
+                {
+                    error:
+                        "Your cart contains a duplicate product variant. Please review your cart and try again.",
+                },
+                { status: 400 }
+            );
+        }
+
         if (!body.customer || !body.items || body.items.length === 0) {
             return NextResponse.json(
                 { error: "Invalid checkout data." },

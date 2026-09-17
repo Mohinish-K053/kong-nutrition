@@ -34,8 +34,8 @@ export function ProductGallery({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full items-center justify-center bg-linear-to-br from-zinc-800 to-black">
-            <span className="text-7xl font-black tracking-tight text-white/10">
+          <div className="flex h-full items-center justify-center bg-linear-to-br min-w-0 from-zinc-800 to-black">
+            <span className="text-5xl font-black tracking-tight text-white/10 sm:text-7xl">
               KONG
             </span>
           </div>
