@@ -1,146 +1,186 @@
+import { z } from "zod";
+const checkoutSchema = z.object({
+    customer: z.object({
+        fullName: z.string().trim().min(2).max(100),
+        phone: z.string().trim().regex(/^[6-9]\d{9}$/),
+        email: z.string().trim().email().max(200),
+        line1: z.string().trim().min(3).max(200),
+        line2: z.string().trim().max(200).optional(),
+        city: z.string().trim().min(2).max(100),
+        state: z.string().trim().min(2).max(100),
+        pincode: z.string().trim().regex(/^\d{6}$/),
+    }),
+    paymentMethod: z.enum(["cod", "online"]),
+    items: z
+        .array(
+            z.object({
+                productId: z.string().uuid(),
+                variantId: z.string().uuid().optional(),
+                name: z.string().max(300),
+                slug: z.string().max(300),
+                price: z.number().finite(),
+                quantity: z.number().int().min(1).max(99),
+            })
+        )
+        .min(1)
+        .max(50),
+});
 import { NextResponse } from "next/server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { razorpay } from "@/lib/razorpay";
 
 interface CheckoutItem {
-  productId: string;
-  variantId?: string;
-  name: string;
-  slug: string;
-  price: number;
-  quantity: number;
+    productId: string;
+    variantId?: string;
+    name: string;
+    slug: string;
+    price: number;
+    quantity: number;
 }
 
 interface CheckoutCustomer {
-  fullName: string;
-  phone: string;
-  email: string;
-  line1: string;
-  line2?: string;
-  city: string;
-  state: string;
-  pincode: string;
+    fullName: string;
+    phone: string;
+    email: string;
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    pincode: string;
 }
 
 interface CreateOrderRequest {
-  customer: CheckoutCustomer;
-  paymentMethod: "cod" | "online";
-  items: CheckoutItem[];
+    customer: CheckoutCustomer;
+    paymentMethod: "cod" | "online";
+    items: CheckoutItem[];
 }
 
 function generateOrderNumber() {
-  const timestamp = Date.now().toString().slice(-8);
-  const random = Math.floor(100 + Math.random() * 900);
+    const timestamp = Date.now().toString().slice(-8);
+    const random = Math.floor(100 + Math.random() * 900);
 
-  return `KONG-${timestamp}-${random}`;
+    return `KONG-${timestamp}-${random}`;
 }
 
 export async function POST(request: Request) {
-  try {
-    const body = (await request.json()) as CreateOrderRequest;
+    try {
+        const rawBody = await request.json();
 
-    if (!body.customer || !body.items || body.items.length === 0) {
-      return NextResponse.json(
-        { error: "Invalid checkout data." },
-        { status: 400 }
-      );
-    }
+        const parsedBody = checkoutSchema.safeParse(rawBody);
 
-    if (
-      !body.customer.fullName ||
-      !body.customer.phone ||
-      !body.customer.email ||
-      !body.customer.line1 ||
-      !body.customer.city ||
-      !body.customer.state ||
-      !body.customer.pincode
-    ) {
-      return NextResponse.json(
-        {
-          error: "Please complete all required delivery details.",
-        },
-        { status: 400 }
-      );
-    }
+        if (!parsedBody.success) {
+            return NextResponse.json(
+                {
+                    error: "Please check your checkout details and try again.",
+                },
+                { status: 400 }
+            );
+        }
 
-    if (
-      body.paymentMethod !== "cod" &&
-      body.paymentMethod !== "online"
-    ) {
-      return NextResponse.json(
-        { error: "Invalid payment method." },
-        { status: 400 }
-      );
-    }
+        const body = parsedBody.data;
 
-    const supabase = createAdminClient();
+        if (!body.customer || !body.items || body.items.length === 0) {
+            return NextResponse.json(
+                { error: "Invalid checkout data." },
+                { status: 400 }
+            );
+        }
 
-    /*
-     * Verify every cart item against the database.
-     *
-     * Prices sent by the browser are never trusted.
-     * Variant prices come directly from product_variants.
-     */
+        if (
+            !body.customer.fullName ||
+            !body.customer.phone ||
+            !body.customer.email ||
+            !body.customer.line1 ||
+            !body.customer.city ||
+            !body.customer.state ||
+            !body.customer.pincode
+        ) {
+            return NextResponse.json(
+                {
+                    error: "Please complete all required delivery details.",
+                },
+                { status: 400 }
+            );
+        }
 
-    const productIds = [
-      ...new Set(body.items.map((item) => item.productId)),
-    ];
+        if (
+            body.paymentMethod !== "cod" &&
+            body.paymentMethod !== "online"
+        ) {
+            return NextResponse.json(
+                { error: "Invalid payment method." },
+                { status: 400 }
+            );
+        }
 
-    const variantIds = [
-      ...new Set(
-        body.items
-          .map((item) => item.variantId)
-          .filter(
-            (variantId): variantId is string =>
-              Boolean(variantId)
-          )
-      ),
-    ];
+        const supabase = createAdminClient();
 
-    const { data: products, error: productsError } =
-      await supabase
-        .from("products")
-        .select(`
+        /*
+         * Verify every cart item against the database.
+         *
+         * Prices sent by the browser are never trusted.
+         * Variant prices come directly from product_variants.
+         */
+
+        const productIds = [
+            ...new Set(body.items.map((item) => item.productId)),
+        ];
+
+        const variantIds = [
+            ...new Set(
+                body.items
+                    .map((item) => item.variantId)
+                    .filter(
+                        (variantId): variantId is string =>
+                            Boolean(variantId)
+                    )
+            ),
+        ];
+
+        const { data: products, error: productsError } =
+            await supabase
+                .from("products")
+                .select(`
           id,
           name,
           mrp,
           sale_price,
           is_published
         `)
-        .in("id", productIds)
-        .eq("is_published", true);
+                .in("id", productIds)
+                .eq("is_published", true);
 
-    if (productsError) {
-      console.error(
-        "Failed to verify products:",
-        JSON.stringify(productsError, null, 2)
-      );
+        if (productsError) {
+            console.error(
+                "Failed to verify products:",
+                JSON.stringify(productsError, null, 2)
+            );
 
-      return NextResponse.json(
-        { error: "Unable to verify products." },
-        { status: 500 }
-      );
-    }
+            return NextResponse.json(
+                { error: "Unable to verify products." },
+                { status: 500 }
+            );
+        }
 
-    if (
-      !products ||
-      products.length !== productIds.length
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "One or more products are no longer available.",
-        },
-        { status: 400 }
-      );
-    }
+        if (
+            !products ||
+            products.length !== productIds.length
+        ) {
+            return NextResponse.json(
+                {
+                    error:
+                        "One or more products are no longer available.",
+                },
+                { status: 400 }
+            );
+        }
 
-    const { data: variants, error: variantsError } =
-      variantIds.length > 0
-        ? await supabase
-            .from("product_variants")
-            .select(`
+        const { data: variants, error: variantsError } =
+            variantIds.length > 0
+                ? await supabase
+                    .from("product_variants")
+                    .select(`
               id,
               product_id,
               sku,
@@ -150,324 +190,324 @@ export async function POST(request: Request) {
               mrp,
               sale_price
             `)
-            .in("id", variantIds)
-        : { data: [], error: null };
+                    .in("id", variantIds)
+                : { data: [], error: null };
 
-    if (variantsError) {
-      console.error(
-        "Failed to verify variants:",
-        JSON.stringify(variantsError, null, 2)
-      );
+        if (variantsError) {
+            console.error(
+                "Failed to verify variants:",
+                JSON.stringify(variantsError, null, 2)
+            );
 
-      return NextResponse.json(
-        { error: "Unable to verify product variants." },
-        { status: 500 }
-      );
-    }
+            return NextResponse.json(
+                { error: "Unable to verify product variants." },
+                { status: 500 }
+            );
+        }
 
-    if (
-      variantIds.length > 0 &&
-      (!variants || variants.length !== variantIds.length)
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            "One or more selected variants are no longer available.",
-        },
-        { status: 400 }
-      );
-    }
+        if (
+            variantIds.length > 0 &&
+            (!variants || variants.length !== variantIds.length)
+        ) {
+            return NextResponse.json(
+                {
+                    error:
+                        "One or more selected variants are no longer available.",
+                },
+                { status: 400 }
+            );
+        }
 
-    const verifiedItems = body.items.map((item) => {
-      const product = products.find(
-        (currentProduct) =>
-          currentProduct.id === item.productId
-      );
+        const verifiedItems = body.items.map((item) => {
+            const product = products.find(
+                (currentProduct) =>
+                    currentProduct.id === item.productId
+            );
 
-      if (!product) {
-        throw new Error(
-          `Product ${item.productId} could not be verified.`
+            if (!product) {
+                throw new Error(
+                    `Product ${item.productId} could not be verified.`
+                );
+            }
+
+            if (
+                !Number.isInteger(item.quantity) ||
+                item.quantity < 1 ||
+                item.quantity > 99
+            ) {
+                throw new Error(
+                    `Invalid quantity for ${product.name}.`
+                );
+            }
+
+            let unitPrice: number;
+            let variantId: string | null = null;
+            let variantLabel: string | null = null;
+
+            if (item.variantId) {
+                const variant = variants?.find(
+                    (currentVariant) =>
+                        currentVariant.id === item.variantId
+                );
+
+                if (!variant) {
+                    throw new Error(
+                        `Variant ${item.variantId} could not be verified.`
+                    );
+                }
+
+                if (variant.product_id !== product.id) {
+                    throw new Error(
+                        `Selected variant does not belong to ${product.name}.`
+                    );
+                }
+
+                unitPrice = Number(
+                    variant.sale_price ?? variant.mrp
+                );
+
+                if (!Number.isFinite(unitPrice)) {
+                    throw new Error(
+                        `Variant ${variant.sku} does not have a valid price.`
+                    );
+                }
+
+                variantId = variant.id;
+
+                variantLabel = [
+                    variant.flavour,
+                    variant.size_weight,
+                ]
+                    .filter(Boolean)
+                    .join(" — ");
+            } else {
+                const productPrice =
+                    product.sale_price ?? product.mrp;
+
+                if (productPrice === null) {
+                    throw new Error(
+                        `Product ${product.name} does not have a valid price.`
+                    );
+                }
+
+                unitPrice = Number(productPrice);
+
+                if (!Number.isFinite(unitPrice)) {
+                    throw new Error(
+                        `Product ${product.name} does not have a valid price.`
+                    );
+                }
+            }
+
+            return {
+                productId: product.id,
+                productName: product.name,
+                variantId,
+                variantLabel,
+                unitPrice,
+                quantity: item.quantity,
+                lineTotal: unitPrice * item.quantity,
+            };
+        });
+
+        const subtotal = verifiedItems.reduce(
+            (total, item) => total + item.lineTotal,
+            0
         );
-      }
 
-      if (
-        !Number.isInteger(item.quantity) ||
-        item.quantity < 1 ||
-        item.quantity > 99
-      ) {
-        throw new Error(
-          `Invalid quantity for ${product.name}.`
+        const shippingFee = subtotal >= 999 ? 0 : 99;
+        const discount = 0;
+        const total = subtotal + shippingFee - discount;
+
+        const orderNumber = generateOrderNumber();
+
+        /*
+         * Save the delivery address.
+         */
+
+        const { data: address, error: addressError } =
+            await supabase
+                .from("addresses")
+                .insert({
+                    full_name: body.customer.fullName.trim(),
+                    phone: body.customer.phone.trim(),
+                    line1: body.customer.line1.trim(),
+                    line2: body.customer.line2?.trim() || null,
+                    city: body.customer.city.trim(),
+                    state: body.customer.state.trim(),
+                    pincode: body.customer.pincode.trim(),
+                    user_id: null,
+                    is_default: false,
+                })
+                .select("id")
+                .single();
+
+        if (addressError || !address) {
+            console.error(
+                "Failed to create address:",
+                JSON.stringify(addressError, null, 2)
+            );
+
+            return NextResponse.json(
+                { error: "Unable to save delivery address." },
+                { status: 500 }
+            );
+        }
+
+        /*
+         * Create the KONG order in our database.
+         */
+
+        const { data: order, error: orderError } =
+            await supabase
+                .from("orders")
+                .insert({
+                    order_number: orderNumber,
+                    user_id: null,
+                    address_id: address.id,
+                    subtotal,
+                    discount,
+                    shipping_fee: shippingFee,
+                    total,
+                    coupon_code: null,
+                    payment_status: "pending",
+                    payment_method: body.paymentMethod,
+                    order_status:
+                        body.paymentMethod === "cod"
+                            ? "placed"
+                            : "pending_payment",
+                })
+                .select("id, order_number")
+                .single();
+
+        if (orderError || !order) {
+            console.error(
+                "Failed to create order:",
+                JSON.stringify(orderError, null, 2)
+            );
+
+            return NextResponse.json(
+                { error: "Unable to create order." },
+                { status: 500 }
+            );
+        }
+
+        /*
+         * Save the verified order items.
+         */
+
+        const orderItems = verifiedItems.map((item) => ({
+            order_id: order.id,
+            variant_id: item.variantId,
+            product_name: item.productName,
+            variant_label: item.variantLabel,
+            unit_price: item.unitPrice,
+            quantity: item.quantity,
+            line_total: item.lineTotal,
+        }));
+
+        const { error: itemsError } =
+            await supabase
+                .from("order_items")
+                .insert(orderItems);
+
+        if (itemsError) {
+            console.error(
+                "Failed to create order items:",
+                JSON.stringify(itemsError, null, 2)
+            );
+
+            return NextResponse.json(
+                {
+                    error:
+                        "Order could not be completed. Please try again.",
+                },
+                { status: 500 }
+            );
+        }
+
+        /*
+         * COD orders finish here.
+         */
+
+        if (body.paymentMethod === "cod") {
+            return NextResponse.json({
+                success: true,
+                orderId: order.id,
+                orderNumber: order.order_number,
+                total,
+                paymentMethod: "cod",
+            });
+        }
+
+        /*
+         * For online payment, create the Razorpay order.
+         *
+         * Razorpay expects the amount in paise.
+         */
+
+        const razorpayOrder = await razorpay.orders.create({
+            amount: Math.round(total * 100),
+            currency: "INR",
+            receipt: order.order_number,
+            notes: {
+                kongOrderId: order.id,
+                orderNumber: order.order_number,
+                customerEmail: body.customer.email.trim(),
+                customerPhone: body.customer.phone.trim(),
+            },
+        });
+
+        /*
+         * Save Razorpay's order ID against our KONG order.
+         */
+
+        const { error: updateOrderError } =
+            await supabase
+                .from("orders")
+                .update({
+                    razorpay_order_id: razorpayOrder.id,
+                    updated_at: new Date().toISOString(),
+                })
+                .eq("id", order.id);
+
+        if (updateOrderError) {
+            console.error(
+                "Failed to save Razorpay order ID:",
+                JSON.stringify(updateOrderError, null, 2)
+            );
+
+            return NextResponse.json(
+                {
+                    error:
+                        "Payment setup could not be completed. Please try again.",
+                },
+                { status: 500 }
+            );
+        }
+
+        return NextResponse.json({
+            success: true,
+            orderId: order.id,
+            orderNumber: order.order_number,
+            total,
+            paymentMethod: "online",
+            razorpayOrderId: razorpayOrder.id,
+            razorpayKeyId: process.env.RAZORPAY_KEY_ID,
+            razorpayAmount: razorpayOrder.amount,
+            razorpayCurrency: razorpayOrder.currency,
+        });
+    } catch (error) {
+        console.error("Order API error:", error);
+
+        return NextResponse.json(
+            {
+                error:
+                    error instanceof Error
+                        ? error.message
+                        : "Unable to create order.",
+            },
+            { status: 500 }
         );
-      }
-
-      let unitPrice: number;
-      let variantId: string | null = null;
-      let variantLabel: string | null = null;
-
-      if (item.variantId) {
-        const variant = variants?.find(
-          (currentVariant) =>
-            currentVariant.id === item.variantId
-        );
-
-        if (!variant) {
-          throw new Error(
-            `Variant ${item.variantId} could not be verified.`
-          );
-        }
-
-        if (variant.product_id !== product.id) {
-          throw new Error(
-            `Selected variant does not belong to ${product.name}.`
-          );
-        }
-
-        unitPrice = Number(
-          variant.sale_price ?? variant.mrp
-        );
-
-        if (!Number.isFinite(unitPrice)) {
-          throw new Error(
-            `Variant ${variant.sku} does not have a valid price.`
-          );
-        }
-
-        variantId = variant.id;
-
-        variantLabel = [
-          variant.flavour,
-          variant.size_weight,
-        ]
-          .filter(Boolean)
-          .join(" — ");
-      } else {
-        const productPrice =
-          product.sale_price ?? product.mrp;
-
-        if (productPrice === null) {
-          throw new Error(
-            `Product ${product.name} does not have a valid price.`
-          );
-        }
-
-        unitPrice = Number(productPrice);
-
-        if (!Number.isFinite(unitPrice)) {
-          throw new Error(
-            `Product ${product.name} does not have a valid price.`
-          );
-        }
-      }
-
-      return {
-        productId: product.id,
-        productName: product.name,
-        variantId,
-        variantLabel,
-        unitPrice,
-        quantity: item.quantity,
-        lineTotal: unitPrice * item.quantity,
-      };
-    });
-
-    const subtotal = verifiedItems.reduce(
-      (total, item) => total + item.lineTotal,
-      0
-    );
-
-    const shippingFee = subtotal >= 999 ? 0 : 99;
-    const discount = 0;
-    const total = subtotal + shippingFee - discount;
-
-    const orderNumber = generateOrderNumber();
-
-    /*
-     * Save the delivery address.
-     */
-
-    const { data: address, error: addressError } =
-      await supabase
-        .from("addresses")
-        .insert({
-          full_name: body.customer.fullName.trim(),
-          phone: body.customer.phone.trim(),
-          line1: body.customer.line1.trim(),
-          line2: body.customer.line2?.trim() || null,
-          city: body.customer.city.trim(),
-          state: body.customer.state.trim(),
-          pincode: body.customer.pincode.trim(),
-          user_id: null,
-          is_default: false,
-        })
-        .select("id")
-        .single();
-
-    if (addressError || !address) {
-      console.error(
-        "Failed to create address:",
-        JSON.stringify(addressError, null, 2)
-      );
-
-      return NextResponse.json(
-        { error: "Unable to save delivery address." },
-        { status: 500 }
-      );
     }
-
-    /*
-     * Create the KONG order in our database.
-     */
-
-    const { data: order, error: orderError } =
-      await supabase
-        .from("orders")
-        .insert({
-          order_number: orderNumber,
-          user_id: null,
-          address_id: address.id,
-          subtotal,
-          discount,
-          shipping_fee: shippingFee,
-          total,
-          coupon_code: null,
-          payment_status: "pending",
-          payment_method: body.paymentMethod,
-          order_status:
-            body.paymentMethod === "cod"
-              ? "placed"
-              : "pending_payment",
-        })
-        .select("id, order_number")
-        .single();
-
-    if (orderError || !order) {
-      console.error(
-        "Failed to create order:",
-        JSON.stringify(orderError, null, 2)
-      );
-
-      return NextResponse.json(
-        { error: "Unable to create order." },
-        { status: 500 }
-      );
-    }
-
-    /*
-     * Save the verified order items.
-     */
-
-    const orderItems = verifiedItems.map((item) => ({
-      order_id: order.id,
-      variant_id: item.variantId,
-      product_name: item.productName,
-      variant_label: item.variantLabel,
-      unit_price: item.unitPrice,
-      quantity: item.quantity,
-      line_total: item.lineTotal,
-    }));
-
-    const { error: itemsError } =
-      await supabase
-        .from("order_items")
-        .insert(orderItems);
-
-    if (itemsError) {
-      console.error(
-        "Failed to create order items:",
-        JSON.stringify(itemsError, null, 2)
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "Order could not be completed. Please try again.",
-        },
-        { status: 500 }
-      );
-    }
-
-    /*
-     * COD orders finish here.
-     */
-
-    if (body.paymentMethod === "cod") {
-      return NextResponse.json({
-        success: true,
-        orderId: order.id,
-        orderNumber: order.order_number,
-        total,
-        paymentMethod: "cod",
-      });
-    }
-
-    /*
-     * For online payment, create the Razorpay order.
-     *
-     * Razorpay expects the amount in paise.
-     */
-
-    const razorpayOrder = await razorpay.orders.create({
-      amount: Math.round(total * 100),
-      currency: "INR",
-      receipt: order.order_number,
-      notes: {
-        kongOrderId: order.id,
-        orderNumber: order.order_number,
-        customerEmail: body.customer.email.trim(),
-        customerPhone: body.customer.phone.trim(),
-      },
-    });
-
-    /*
-     * Save Razorpay's order ID against our KONG order.
-     */
-
-    const { error: updateOrderError } =
-      await supabase
-        .from("orders")
-        .update({
-          razorpay_order_id: razorpayOrder.id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", order.id);
-
-    if (updateOrderError) {
-      console.error(
-        "Failed to save Razorpay order ID:",
-        JSON.stringify(updateOrderError, null, 2)
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "Payment setup could not be completed. Please try again.",
-        },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json({
-      success: true,
-      orderId: order.id,
-      orderNumber: order.order_number,
-      total,
-      paymentMethod: "online",
-      razorpayOrderId: razorpayOrder.id,
-      razorpayKeyId: process.env.RAZORPAY_KEY_ID,
-      razorpayAmount: razorpayOrder.amount,
-      razorpayCurrency: razorpayOrder.currency,
-    });
-  } catch (error) {
-    console.error("Order API error:", error);
-
-    return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Unable to create order.",
-      },
-      { status: 500 }
-    );
-  }
 }

@@ -19,7 +19,9 @@ export default function CheckoutPage() {
     const [paymentMethod, setPaymentMethod] =
         useState<PaymentMethod>("cod");
 
+
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
 
     const [form, setForm] = useState({
         fullName: "",
@@ -55,6 +57,8 @@ export default function CheckoutPage() {
     ) {
         event.preventDefault();
 
+        setErrorMessage("");
+
         if (items.length === 0) {
             router.push("/cart");
             return;
@@ -72,9 +76,6 @@ export default function CheckoutPage() {
                     customer: form,
                     paymentMethod,
                     items,
-                    subtotal,
-                    shippingFee,
-                    total,
                 }),
             });
 
@@ -108,7 +109,7 @@ export default function CheckoutPage() {
         } catch (error) {
             console.error("Checkout error:", error);
 
-            alert(
+            setErrorMessage(
                 error instanceof Error
                     ? error.message
                     : "Something went wrong. Please try again."
@@ -157,6 +158,15 @@ export default function CheckoutPage() {
                     onSubmit={handleSubmit}
                     className="mt-12 grid gap-10 lg:grid-cols-[1fr_380px]"
                 >
+                    {errorMessage && (
+                        <div
+                            role="alert"
+                            className="border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm font-semibold text-red-300 lg:col-span-2"
+                        >
+                            {errorMessage}
+                        </div>
+                    )}
+
                     <div className="space-y-8">
                         <section className="border border-white/10 bg-zinc-950 p-6 md:p-8">
                             <h2 className="text-2xl font-black uppercase">
