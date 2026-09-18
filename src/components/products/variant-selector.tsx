@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
 
 export interface ProductVariant {
@@ -22,6 +20,8 @@ interface VariantSelectorProps {
     slug: string;
     basePrice: number;
     variants: ProductVariant[];
+    selectedVariantId: string | null;
+    onVariantChange: (variantId: string) => void;
 }
 
 export function VariantSelector({
@@ -30,14 +30,9 @@ export function VariantSelector({
     slug,
     basePrice,
     variants,
+    selectedVariantId,
+    onVariantChange,
 }: VariantSelectorProps) {
-    const defaultVariant =
-        variants.find((variant) => variant.is_default) ?? variants[0] ?? null;
-
-    const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
-        defaultVariant?.id ?? null
-    );
-
     const selectedVariant =
         variants.find((variant) => variant.id === selectedVariantId) ?? null;
 
@@ -72,14 +67,14 @@ export function VariantSelector({
                         <button
                             key={variant.id}
                             type="button"
-                            onClick={() => setSelectedVariantId(variant.id)}
+                            onClick={() => onVariantChange(variant.id)}
                             className={`flex w-full items-center justify-between gap-4 border p-4 text-left transition ${
                                 isSelected
                                     ? "border-red-500 bg-red-500/10"
                                     : "border-white/10 bg-zinc-950 hover:border-white/30"
                             }`}
                         >
-                            <div>
+                            <div className="min-w-0">
                                 <p className="font-bold text-white">
                                     {variant.flavour || "Standard"}
                                 </p>
@@ -95,7 +90,7 @@ export function VariantSelector({
                                 </div>
                             </div>
 
-                            <div className="text-right">
+                            <div className="shrink-0 text-right">
                                 <p className="font-bold text-white">
                                     ₹{variantPrice.toLocaleString("en-IN")}
                                 </p>

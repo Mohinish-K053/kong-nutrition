@@ -1,4 +1,3 @@
-
 import { ProductCard } from "@/components/products/product-card";
 import { getProducts } from "@/lib/products";
 import { ShopSort } from "@/components/products/shop-sort";
@@ -55,7 +54,7 @@ export default async function ShopPage({
             KONG NUTRITION
           </p>
 
-          <h1 className="mt-4 max-w-3xl text-4xl font-black leading-tight sm:text-5xl uppercase tracking-tight md:text-7xl">
+          <h1 className="mt-4 max-w-3xl text-4xl font-black uppercase leading-tight tracking-tight sm:text-5xl md:text-7xl">
             Shop Performance Nutrition
           </h1>
 
@@ -86,7 +85,6 @@ export default async function ShopPage({
 
             <div className="flex flex-wrap items-center gap-3">
               <ShopSort />
-
               <ShopFilters categories={categories ?? []} />
             </div>
           </div>
@@ -110,6 +108,7 @@ export default async function ShopPage({
                   name={product.name}
                   category="KONG NUTRITION"
                   price={product.sale_price ?? product.mrp ?? null}
+                  image={product.image ?? undefined}
                   href={`/shop/${product.slug}`}
                 />
               ))}

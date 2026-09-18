@@ -1,4 +1,5 @@
-import { VariantSelector } from "@/components/products/variant-selector";
+import { ProductJsonLd } from "@/components/products/product-json-ld";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Heart, ShieldCheck } from "lucide-react";
@@ -9,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
 import { createClient } from "@/lib/supabase/server";
 import { RelatedProducts } from "@/components/products/related-products";
-import { ProductGallery } from "@/components/products/product-gallery";
+import { ProductPurchasePanel } from "@/components/products/product-purchase-panel";
 
 interface ProductPageProps {
     params: Promise<{ slug: string }>;
@@ -92,6 +93,78 @@ async function getProduct(slug: string) {
     return data;
 }
 
+const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    "https://kong-nutrition.vercel.app";
+
+export async function generateMetadata({
+    params,
+}: ProductPageProps): Promise<Metadata> {
+    const { slug } = await params;
+    const product = await getProduct(slug);
+
+    if (!product) {
+        return {
+            title: "Product Not Found",
+            robots: {
+                index: false,
+                follow: false,
+            },
+        };
+    }
+
+    const description =
+        product.short_description ??
+        `Shop ${product.name} from Kong Nutrition.`;
+
+    const images = [...(product.product_images ?? [])].sort(
+        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+    );
+
+    const primaryImage = images[0]?.image_url;
+
+    return {
+        title: product.name,
+        description,
+
+        alternates: {
+            canonical: `/shop/${product.slug}`,
+        },
+
+        openGraph: {
+            type: "website",
+            title: `${product.name} | Kong Nutrition`,
+            description,
+            url: `${siteUrl}/shop/${product.slug}`,
+            siteName: "Kong Nutrition",
+            locale: "en_IN",
+            ...(primaryImage
+                ? {
+                    images: [
+                        {
+                            url: primaryImage,
+                            alt: product.name,
+                        },
+                    ],
+                }
+                : {}),
+        },
+
+        twitter: {
+            card: primaryImage
+                ? "summary_large_image"
+                : "summary",
+            title: `${product.name} | Kong Nutrition`,
+            description,
+            ...(primaryImage
+                ? {
+                    images: [primaryImage],
+                }
+                : {}),
+        },
+    };
+}
+
 function formatPrice(price: number | null) {
     if (price === null) {
         return "Price available soon";
@@ -136,6 +209,20 @@ export default async function ProductPage({
 
     return (
         <main className="min-h-screen bg-black text-white">
+            <ProductJsonLd
+    name={product.name}
+    description={product.short_description}
+    slug={product.slug}
+    productCode={product.product_code}
+    brand={product.brand_display_name}
+    imageUrls={images.map((image) => image.image_url)}
+    price={price}
+    variants={variants.map((variant) => ({
+        sku: variant.sku,
+        mrp: variant.mrp,
+        sale_price: variant.sale_price,
+    }))}
+/>
             <div className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-16">
                 <Link
                     href="/shop"
@@ -146,9 +233,13 @@ export default async function ProductPage({
                 </Link>
 
                 <div className="mt-10 min-w-0 grid gap-10 lg:grid-cols-2 lg:gap-16">
-                    {/* Product media */}
-                    <ProductGallery
+                    {/* Product media + variants */}
+                    <ProductPurchasePanel
+                        productId={product.id}
                         productName={product.name}
+                        slug={product.slug}
+                        basePrice={price ?? 0}
+                        variants={variants}
                         images={images}
                     />
 
@@ -195,7 +286,7 @@ export default async function ProductPage({
                             />
                         </div>
 
-                        {/* Variants */}
+                        {/* Variants
                         {variants.length > 0 && (
                             <div className="mt-8">
                                 <VariantSelector
@@ -206,7 +297,7 @@ export default async function ProductPage({
                                     variants={variants}
                                 />
                             </div>
-                        )}
+                        )} */}
 
                         {/* Actions */}
                         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
@@ -406,5 +497,6 @@ export default async function ProductPage({
                 />
             </div>
         </main>
+
     );
 }

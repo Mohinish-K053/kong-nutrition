@@ -30,11 +30,17 @@ export async function getProducts(
       categories (
         name,
         slug
+      ),
+      product_images (
+        id,
+        image_url,
+        alt_text,
+        image_type,
+        sort_order
       )
     `)
     .eq("is_published", true);
 
-  // Category filter
   if (options.category) {
     const { data: category, error: categoryError } = await supabase
       .from("categories")
@@ -54,11 +60,8 @@ export async function getProducts(
     query = query.eq("category_id", category.id);
   }
 
-  // Search by product name, brand, product code, or goal
   if (options.query) {
-    const searchTerm = options.query
-      .trim()
-      .toLowerCase();
+    const searchTerm = options.query.trim().toLowerCase();
 
     if (searchTerm) {
       const { data: searchableProducts, error: searchError } =
@@ -115,7 +118,6 @@ export async function getProducts(
     }
   }
 
-  // Minimum price
   if (
     options.minPrice !== undefined &&
     Number.isFinite(options.minPrice)
@@ -123,7 +125,6 @@ export async function getProducts(
     query = query.gte("sale_price", options.minPrice);
   }
 
-  // Maximum price
   if (
     options.maxPrice !== undefined &&
     Number.isFinite(options.maxPrice)
@@ -131,7 +132,6 @@ export async function getProducts(
     query = query.lte("sale_price", options.maxPrice);
   }
 
-  // Sorting
   switch (options.sort) {
     case "price-asc":
       query = query.order("sale_price", {
@@ -170,5 +170,23 @@ export async function getProducts(
     return [];
   }
 
-  return data ?? [];
+  return (data ?? []).map((product) => {
+    const images = [...(product.product_images ?? [])].sort(
+      (a, b) => {
+        const aType = a.image_type === "primary" ? 0 : 1;
+        const bType = b.image_type === "primary" ? 0 : 1;
+
+        if (aType !== bType) {
+          return aType - bType;
+        }
+
+        return (a.sort_order ?? 0) - (b.sort_order ?? 0);
+      }
+    );
+
+    return {
+      ...product,
+      image: images[0]?.image_url ?? null,
+    };
+  });
 }

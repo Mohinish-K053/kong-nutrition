@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { razorpay } from "@/lib/razorpay";
 
@@ -15,6 +16,12 @@ export async function GET(request: Request) {
       );
     }
 
+    const authClient = await createClient();
+
+    const {
+      data: { user },
+    } = await authClient.auth.getUser();
+
     const supabase = createAdminClient();
 
     const { data: order, error: orderError } =
@@ -23,9 +30,11 @@ export async function GET(request: Request) {
         .select(`
           id,
           order_number,
+          user_id,
           total,
           payment_method,
           payment_status,
+          order_status,
           razorpay_order_id
         `)
         .eq("id", orderId)
@@ -43,42 +52,49 @@ export async function GET(request: Request) {
       );
     }
 
+    /*
+     * Authenticated orders must belong to the authenticated customer.
+     *
+     * Guest orders have user_id = null and remain supported.
+     */
+    if (order.user_id && order.user_id !== user?.id) {
+      return NextResponse.json(
+        {
+          error: "You are not authorized to access this order.",
+        },
+        { status: 403 }
+      );
+    }
+
     if (order.payment_method !== "online") {
       return NextResponse.json(
-        { error: "This order is not an online payment order." },
+        {
+          error:
+            "This order is not an online payment order.",
+        },
         { status: 400 }
       );
     }
 
     if (order.payment_status === "paid") {
       return NextResponse.json(
-        { error: "This order has already been paid." },
+        {
+          error: "This order has already been paid.",
+        },
         { status: 400 }
       );
     }
 
-    /*
-     * Reuse an existing Razorpay order if one was already created.
-     */
-    if (order.razorpay_order_id) {
-      const existingRazorpayOrder =
-        await razorpay.orders.fetch(
-          order.razorpay_order_id
-        );
-
-      return NextResponse.json({
-        success: true,
-        orderNumber: order.order_number,
-        razorpayOrderId: existingRazorpayOrder.id,
-        amount: existingRazorpayOrder.amount,
-        currency: existingRazorpayOrder.currency,
-        keyId: process.env.RAZORPAY_KEY_ID,
-      });
+    if (order.order_status !== "pending_payment") {
+      return NextResponse.json(
+        {
+          error:
+            "This order is not available for online payment.",
+        },
+        { status: 400 }
+      );
     }
 
-    /*
-     * Razorpay expects the amount in paise.
-     */
     const amount = Math.round(Number(order.total) * 100);
 
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -88,6 +104,72 @@ export async function GET(request: Request) {
       );
     }
 
+    /*
+     * Reuse an existing Razorpay order when possible.
+     *
+     * This prevents repeated checkout attempts from creating
+     * multiple Razorpay orders for the same KONG order.
+     */
+    if (order.razorpay_order_id) {
+      try {
+        const existingRazorpayOrder =
+          await razorpay.orders.fetch(
+            order.razorpay_order_id
+          );
+
+        /*
+         * Verify that the existing Razorpay order still represents
+         * the same amount and currency expected by KONG.
+         */
+        if (
+          Number(existingRazorpayOrder.amount) !== amount ||
+          existingRazorpayOrder.currency !== "INR"
+        ) {
+          console.error(
+            "Existing Razorpay order does not match KONG order:",
+            JSON.stringify({
+              orderNumber: order.order_number,
+              expectedAmount: amount,
+              razorpayAmount:
+                existingRazorpayOrder.amount,
+              razorpayCurrency:
+                existingRazorpayOrder.currency,
+            })
+          );
+
+          return NextResponse.json(
+            {
+              error:
+                "Existing payment details do not match this order.",
+            },
+            { status: 409 }
+          );
+        }
+
+        return NextResponse.json({
+          success: true,
+          orderId: order.id,
+          orderNumber: order.order_number,
+          razorpayOrderId: existingRazorpayOrder.id,
+          amount: existingRazorpayOrder.amount,
+          currency: existingRazorpayOrder.currency,
+          keyId: process.env.RAZORPAY_KEY_ID,
+        });
+      } catch (error) {
+        /*
+         * If the stored Razorpay order can no longer be fetched,
+         * create a fresh one below.
+         */
+        console.error(
+          "Failed to fetch existing Razorpay order:",
+          error
+        );
+      }
+    }
+
+    /*
+     * Create a new Razorpay order.
+     */
     const razorpayOrder = await razorpay.orders.create({
       amount,
       currency: "INR",
@@ -98,6 +180,9 @@ export async function GET(request: Request) {
       },
     });
 
+    /*
+     * Save the Razorpay order ID only against the exact KONG order.
+     */
     const { error: updateError } =
       await supabase
         .from("orders")
@@ -105,7 +190,9 @@ export async function GET(request: Request) {
           razorpay_order_id: razorpayOrder.id,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", order.id);
+        .eq("id", order.id)
+        .eq("payment_status", "pending")
+        .eq("order_status", "pending_payment");
 
     if (updateError) {
       console.error(
@@ -124,6 +211,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       success: true,
+      orderId: order.id,
       orderNumber: order.order_number,
       razorpayOrderId: razorpayOrder.id,
       amount: razorpayOrder.amount,
