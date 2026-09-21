@@ -1,5 +1,7 @@
 "use client";
 
+import { Check, ChevronDown } from "lucide-react";
+
 import { AddToCartButton } from "@/components/products/add-to-cart-button";
 
 export interface ProductVariant {
@@ -22,6 +24,7 @@ interface VariantSelectorProps {
     variants: ProductVariant[];
     selectedVariantId: string | null;
     onVariantChange: (variantId: string) => void;
+    image?: string;
 }
 
 export function VariantSelector({
@@ -32,9 +35,11 @@ export function VariantSelector({
     variants,
     selectedVariantId,
     onVariantChange,
+    image,
 }: VariantSelectorProps) {
     const selectedVariant =
-        variants.find((variant) => variant.id === selectedVariantId) ?? null;
+        variants.find((variant) => variant.id === selectedVariantId) ??
+        null;
 
     const selectedPrice =
         selectedVariant?.sale_price ??
@@ -43,68 +48,181 @@ export function VariantSelector({
 
     if (variants.length === 0) {
         return (
-            <AddToCartButton
-                productId={productId}
-                name={productName}
-                slug={slug}
-                price={basePrice}
-            />
+            <div>
+                <AddToCartButton
+                    productId={productId}
+                    name={productName}
+                    slug={slug}
+                    price={basePrice}
+                    image={image}
+                />
+            </div>
         );
     }
 
     return (
         <div className="w-full">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-                Select Variant
-            </p>
+            {/* ======================================================
+                HEADER
+            ====================================================== */}
+            <div className="flex items-end justify-between gap-4">
+                <div>
+                    <p className="kong-eyebrow text-[var(--kong-copper-dark)]">
+                        Select format
+                    </p>
 
-            <div className="mt-3 grid gap-3">
-                {variants.map((variant) => {
+                    <h3 className="mt-2 font-display text-xl font-semibold tracking-[-0.035em] text-[var(--kong-plum)]">
+                        Choose your variant
+                    </h3>
+                </div>
+
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--kong-porcelain)] px-3 py-1.5 font-mono text-[0.56rem] tracking-[0.1em] text-[var(--kong-muted)]">
+                    {variants.length}{" "}
+                    {variants.length === 1 ? "OPTION" : "OPTIONS"}
+                </span>
+            </div>
+
+            {/* ======================================================
+                VARIANT OPTIONS
+            ====================================================== */}
+            <div className="mt-5 grid gap-3">
+                {variants.map((variant, index) => {
                     const isSelected = variant.id === selectedVariantId;
-                    const variantPrice = variant.sale_price ?? variant.mrp;
+
+                    const variantPrice =
+                        variant.sale_price ?? variant.mrp;
+
+                    const variantName =
+                        variant.flavour || "Standard";
+
+                    const hasDiscount =
+                        variant.sale_price !== null &&
+                        variant.mrp > variant.sale_price;
 
                     return (
                         <button
                             key={variant.id}
                             type="button"
                             onClick={() => onVariantChange(variant.id)}
-                            className={`flex w-full items-center justify-between gap-4 border p-4 text-left transition ${
+                            aria-pressed={isSelected}
+                            className={`group relative w-full overflow-hidden rounded-[20px] border p-4 text-left transition-[transform,border-color,background-color,box-shadow] duration-300 sm:p-5 ${
                                 isSelected
-                                    ? "border-red-500 bg-red-500/10"
-                                    : "border-white/10 bg-zinc-950 hover:border-white/30"
+                                    ? "border-[var(--kong-plum)] bg-[var(--kong-porcelain)] shadow-[0_12px_30px_rgba(53,30,41,0.09)]"
+                                    : "border-[var(--border-subtle)] bg-white/35 hover:-translate-y-0.5 hover:border-[var(--kong-copper)]/60 hover:bg-white/60"
                             }`}
                         >
-                            <div className="min-w-0">
-                                <p className="font-bold text-white">
-                                    {variant.flavour || "Standard"}
-                                </p>
+                            {/* Active rail */}
+                            <span
+                                className={`absolute bottom-0 left-0 top-0 w-[3px] transition-opacity duration-300 ${
+                                    isSelected
+                                        ? "bg-[var(--kong-copper)] opacity-100"
+                                        : "opacity-0"
+                                }`}
+                            />
 
-                                <div className="mt-1 flex flex-wrap gap-3 text-sm text-zinc-400">
-                                    {variant.size_weight && (
-                                        <span>{variant.size_weight}</span>
-                                    )}
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex min-w-0 items-start gap-4">
+                                    <span
+                                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border font-mono text-[0.58rem] tracking-[0.08em] transition-colors duration-300 ${
+                                            isSelected
+                                                ? "border-[var(--kong-plum)] bg-[var(--kong-plum)] text-[var(--kong-porcelain)]"
+                                                : "border-[var(--border-medium)] bg-[var(--kong-stone-light)] text-[var(--kong-muted)]"
+                                        }`}
+                                    >
+                                        {String(index + 1).padStart(2, "0")}
+                                    </span>
 
-                                    {variant.servings && (
-                                        <span>{variant.servings} servings</span>
-                                    )}
+                                    <div className="min-w-0">
+                                        <p
+                                            className={`font-display text-base font-semibold tracking-[-0.025em] ${
+                                                isSelected
+                                                    ? "text-[var(--kong-plum)]"
+                                                    : "text-[var(--kong-ink)] group-hover:text-[var(--kong-plum)]"
+                                            }`}
+                                        >
+                                            {variantName}
+                                        </p>
+
+                                        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
+                                            {variant.size_weight ? (
+                                                <span className="font-mono text-[0.6rem] tracking-[0.06em] text-[var(--kong-muted)]">
+                                                    {variant.size_weight}
+                                                </span>
+                                            ) : null}
+
+                                            {variant.servings ? (
+                                                <span className="font-mono text-[0.6rem] tracking-[0.06em] text-[var(--kong-muted)]">
+                                                    {variant.servings} SERVINGS
+                                                </span>
+                                            ) : null}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div className="shrink-0 text-right">
-                                <p className="font-bold text-white">
-                                    ₹{variantPrice.toLocaleString("en-IN")}
-                                </p>
+                                <div className="flex shrink-0 items-center gap-3">
+                                    <div className="text-right">
+                                        <p className="kong-price text-base text-[var(--kong-plum)]">
+                                            ₹{variantPrice.toLocaleString("en-IN")}
+                                        </p>
 
-                                <p className="mt-1 text-xs text-zinc-500">
-                                    {isSelected ? "Selected" : "Select"}
-                                </p>
+                                        {hasDiscount ? (
+                                            <p className="mt-1 text-[0.68rem] text-[var(--kong-muted)] line-through">
+                                                ₹{variant.mrp.toLocaleString("en-IN")}
+                                            </p>
+                                        ) : null}
+                                    </div>
+
+                                    <span
+                                        className={`flex h-8 w-8 items-center justify-center rounded-full border transition-[background-color,border-color,color] duration-300 ${
+                                            isSelected
+                                                ? "border-[var(--kong-plum)] bg-[var(--kong-plum)] text-[var(--kong-porcelain)]"
+                                                : "border-[var(--border-medium)] text-transparent group-hover:border-[var(--kong-copper)]"
+                                        }`}
+                                    >
+                                        <Check
+                                            size={14}
+                                            strokeWidth={2}
+                                        />
+                                    </span>
+                                </div>
                             </div>
                         </button>
                     );
                 })}
             </div>
 
-            {selectedVariant && (
+            {/* ======================================================
+                SELECTED SUMMARY
+            ====================================================== */}
+            {selectedVariant ? (
+                <div className="mt-5 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--kong-stone-light)]/70 p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                            <p className="kong-eyebrow text-[var(--kong-muted)]">
+                                Your selection
+                            </p>
+
+                            <p className="mt-1.5 truncate font-display text-sm font-semibold text-[var(--kong-plum)]">
+                                {[
+                                    selectedVariant.flavour,
+                                    selectedVariant.size_weight,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ") || "Standard"}
+                            </p>
+                        </div>
+
+                        <p className="kong-price shrink-0 text-lg text-[var(--kong-plum)]">
+                            ₹{selectedPrice.toLocaleString("en-IN")}
+                        </p>
+                    </div>
+                </div>
+            ) : null}
+
+            {/* ======================================================
+                ADD TO CART
+            ====================================================== */}
+            {selectedVariant ? (
                 <div className="mt-5">
                     <AddToCartButton
                         productId={productId}
@@ -118,9 +236,19 @@ export function VariantSelector({
                         name={productName}
                         slug={slug}
                         price={selectedPrice}
+                        image={image}
                     />
                 </div>
-            )}
+            ) : null}
+
+            <div className="mt-4 flex items-center justify-center gap-2 text-center text-[0.68rem] leading-5 text-[var(--kong-muted)]">
+                <ChevronDown
+                    size={13}
+                    strokeWidth={1.5}
+                    className="text-[var(--kong-copper-dark)]"
+                />
+                Select a format above to continue
+            </div>
         </div>
     );
 }

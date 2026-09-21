@@ -2,15 +2,11 @@ import { ProductJsonLd } from "@/components/products/product-json-ld";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Heart, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 
-import { WishlistButton } from "@/components/products/wishlist-button";
-
-import { Button } from "@/components/ui/button";
-import { AddToCartButton } from "@/components/products/add-to-cart-button";
 import { createClient } from "@/lib/supabase/server";
 import { RelatedProducts } from "@/components/products/related-products";
-import { ProductPurchasePanel } from "@/components/products/product-purchase-panel";
+import { ProductDetailInteractive } from "@/components/products/product-detail-interactive";
 
 interface ProductPageProps {
     params: Promise<{ slug: string }>;
@@ -22,62 +18,67 @@ async function getProduct(slug: string) {
     const { data, error } = await supabase
         .from("products")
         .select(`
-      id,
-      product_code,
-      name,
-      slug,
-      brand_display_name,
-      category_id,
-      goal_tags,
-      short_description,
-      long_description,
-      key_ingredients,
-      benefits,
-      how_to_use,
-      warnings,
-      mrp,
-      sale_price,
-      is_bestseller,
-      is_new_launch,
-      is_limited_edition,
-      catalog_status,
-      stock_status,
-      is_published,
-      categories (
-        name,
-        slug
-      ),
-      product_variants (
-        id,
-        sku,
-        flavour,
-        size_weight,
-        servings,
-        mrp,
-        sale_price,
-        stock_qty,
-        is_default
-      ),
-      product_nutrition (
-        id,
-        nutrient_name,
-        amount_claim,
-        sort_order
-      ),
-      product_ingredients (
-        id,
-        ingredient,
-        amount_claim,
-        sort_order
-      ),
-      product_images (
-        id,
-        image_url,
-        alt_text,
-        image_type,
-        sort_order
-      )
-    `)
+            id,
+            product_code,
+            name,
+            slug,
+            brand_display_name,
+            category_id,
+            goal_tags,
+            short_description,
+            long_description,
+            key_ingredients,
+            benefits,
+            how_to_use,
+            warnings,
+            mrp,
+            sale_price,
+            is_bestseller,
+            is_new_launch,
+            is_limited_edition,
+            catalog_status,
+            stock_status,
+            is_published,
+
+            categories (
+                name,
+                slug
+            ),
+
+            product_variants (
+                id,
+                sku,
+                flavour,
+                size_weight,
+                servings,
+                mrp,
+                sale_price,
+                stock_qty,
+                is_default
+            ),
+
+            product_nutrition (
+                id,
+                nutrient_name,
+                amount_claim,
+                sort_order
+            ),
+
+            product_ingredients (
+                id,
+                ingredient,
+                amount_claim,
+                sort_order
+            ),
+
+            product_images (
+                id,
+                image_url,
+                alt_text,
+                image_type,
+                sort_order
+            )
+        `)
         .eq("slug", slug)
         .eq("is_published", true)
         .single();
@@ -87,6 +88,7 @@ async function getProduct(slug: string) {
             "Failed to fetch product:",
             JSON.stringify(error, null, 2)
         );
+
         return null;
     }
 
@@ -101,6 +103,7 @@ export async function generateMetadata({
     params,
 }: ProductPageProps): Promise<Metadata> {
     const { slug } = await params;
+
     const product = await getProduct(slug);
 
     if (!product) {
@@ -138,15 +141,16 @@ export async function generateMetadata({
             url: `${siteUrl}/shop/${product.slug}`,
             siteName: "Kong Nutrition",
             locale: "en_IN",
+
             ...(primaryImage
                 ? {
-                    images: [
-                        {
-                            url: primaryImage,
-                            alt: product.name,
-                        },
-                    ],
-                }
+                      images: [
+                          {
+                              url: primaryImage,
+                              alt: product.name,
+                          },
+                      ],
+                  }
                 : {}),
         },
 
@@ -154,29 +158,24 @@ export async function generateMetadata({
             card: primaryImage
                 ? "summary_large_image"
                 : "summary",
+
             title: `${product.name} | Kong Nutrition`,
             description,
+
             ...(primaryImage
                 ? {
-                    images: [primaryImage],
-                }
+                      images: [primaryImage],
+                  }
                 : {}),
         },
     };
-}
-
-function formatPrice(price: number | null) {
-    if (price === null) {
-        return "Price available soon";
-    }
-
-    return `₹${price.toLocaleString("en-IN")}`;
 }
 
 export default async function ProductPage({
     params,
 }: ProductPageProps) {
     const { slug } = await params;
+
     const product = await getProduct(slug);
 
     if (!product) {
@@ -188,315 +187,353 @@ export default async function ProductPage({
         : product.categories;
 
     const variants = [...(product.product_variants ?? [])].sort(
-        (a, b) => Number(b.is_default) - Number(a.is_default)
+        (a, b) =>
+            Number(b.is_default) -
+            Number(a.is_default)
     );
 
     const images = [...(product.product_images ?? [])].sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+        (a, b) =>
+            (a.sort_order ?? 0) -
+            (b.sort_order ?? 0)
     );
 
     const nutrition = [...(product.product_nutrition ?? [])].sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+        (a, b) =>
+            (a.sort_order ?? 0) -
+            (b.sort_order ?? 0)
     );
-    const ingredients = [...(product.product_ingredients ?? [])].sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
+
+    const ingredients = [
+        ...(product.product_ingredients ?? []),
+    ].sort(
+        (a, b) =>
+            (a.sort_order ?? 0) -
+            (b.sort_order ?? 0)
     );
 
     const goalTags = (product.goal_tags ?? []) as string[];
+
     const benefits = (product.benefits ?? []) as string[];
 
-    const price = product.sale_price ?? product.mrp;
+    const price =
+        product.sale_price ??
+        product.mrp ??
+        null;
 
     return (
-        <main className="min-h-screen bg-black text-white">
+        <main className="min-h-screen bg-[var(--kong-porcelain)] text-[var(--kong-ink)]">
+            {/* =====================================================
+                PRODUCT JSON-LD
+            ===================================================== */}
             <ProductJsonLd
-    name={product.name}
-    description={product.short_description}
-    slug={product.slug}
-    productCode={product.product_code}
-    brand={product.brand_display_name}
-    imageUrls={images.map((image) => image.image_url)}
-    price={price}
-    variants={variants.map((variant) => ({
-        sku: variant.sku,
-        mrp: variant.mrp,
-        sale_price: variant.sale_price,
-    }))}
-/>
-            <div className="mx-auto max-w-7xl px-6 py-10 md:px-10 md:py-16">
-                <Link
-                    href="/shop"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-400 transition-colors hover:text-white"
-                >
-                    <ArrowLeft size={16} />
-                    Back to Shop
-                </Link>
+                name={product.name}
+                description={product.short_description}
+                slug={product.slug}
+                productCode={product.product_code}
+                brand={product.brand_display_name}
+                imageUrls={images.map(
+                    (image) => image.image_url
+                )}
+                price={price}
+                variants={variants.map((variant) => ({
+                    sku: variant.sku,
+                    mrp: variant.mrp,
+                    sale_price: variant.sale_price,
+                }))}
+            />
 
-                <div className="mt-10 min-w-0 grid gap-10 lg:grid-cols-2 lg:gap-16">
-                    {/* Product media + variants */}
-                    <ProductPurchasePanel
+            {/* =====================================================
+                PRODUCT PAGE SHELL
+            ===================================================== */}
+            <div className="mx-auto max-w-[1440px] px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+                {/* =================================================
+                    BREADCRUMB
+                ================================================= */}
+                <div className="flex items-center justify-between gap-4">
+                    <Link
+                        href="/shop"
+                        className="group inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-white/60 px-4 py-2.5 text-sm font-semibold text-[var(--kong-plum)] backdrop-blur transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--kong-copper)] hover:bg-white"
+                    >
+                        <ArrowLeft
+                            size={15}
+                            className="transition-transform duration-300 group-hover:-translate-x-0.5"
+                        />
+
+                        Back to Shop
+                    </Link>
+
+                    <span className="kong-eyebrow hidden text-[var(--kong-muted)] sm:block">
+                        Kong / Product
+                    </span>
+                </div>
+
+                {/* =================================================
+                    INTERACTIVE PRODUCT HERO
+                ================================================= */}
+                <div className="mt-8 lg:mt-10">
+                    <ProductDetailInteractive
                         productId={product.id}
                         productName={product.name}
                         slug={product.slug}
+                        brandDisplayName={
+                            product.brand_display_name
+                        }
+                        categoryName={
+                            category?.name ?? null
+                        }
                         basePrice={price ?? 0}
+                        productSalePrice={
+                            product.sale_price
+                        }
+                        productMrp={product.mrp}
                         variants={variants}
                         images={images}
+                        isBestseller={
+                            product.is_bestseller
+                        }
+                        isNewLaunch={
+                            product.is_new_launch
+                        }
+                        isLimitedEdition={
+                            product.is_limited_edition
+                        }
+                        productCode={
+                            product.product_code
+                        }
+                        goalTags={goalTags}
                     />
-
-                    {/* Product information */}
-                    <div className="flex flex-col">
-                        <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-500">
-                            {category?.name ?? "KONG NUTRITION"}
-                        </p>
-
-                        <h1 className="mt-4 wrap-break-words text-3xl font-black uppercase leading-tight tracking-tight sm:text-4xl md:text-6xl">
-                            {product.name}
-                        </h1>
-
-                        {product.brand_display_name && (
-                            <p className="mt-4 text-sm font-semibold text-zinc-400">
-                                {product.brand_display_name}
-                            </p>
-                        )}
-
-                        {product.short_description && (
-                            <p className="mt-6 text-lg leading-8 text-zinc-300">
-                                {product.short_description}
-                            </p>
-                        )}
-
-                        <div className="mt-8 flex items-center gap-4">
-                            <div className="flex min-w-0 flex-wrap items-center gap-4">
-                                <span className="text-3xl font-black">
-                                    {formatPrice(price)}
-                                </span>
-
-                                {product.sale_price !== null &&
-                                    product.mrp !== null &&
-                                    product.sale_price < product.mrp && (
-                                        <span className="text-lg text-zinc-500 line-through">
-                                            {formatPrice(product.mrp)}
-                                        </span>
-                                    )}
-                            </div>
-
-                            <WishlistButton
-                                productId={product.id}
-                                productName={product.name}
-                            />
-                        </div>
-
-                        {/* Variants
-                        {variants.length > 0 && (
-                            <div className="mt-8">
-                                <VariantSelector
-                                    productId={product.id}
-                                    productName={product.name}
-                                    slug={product.slug}
-                                    basePrice={price ?? 0}
-                                    variants={variants}
-                                />
-                            </div>
-                        )} */}
-
-                        {/* Actions */}
-                        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-                            {variants.length === 0 && price !== null && (
-                                <AddToCartButton
-                                    productId={product.id}
-                                    name={product.name}
-                                    slug={product.slug}
-                                    price={price}
-                                />
-                            )}
-
-                            <Button type="button" variant="outline">
-                                <ShieldCheck className="mr-2" size={18} />
-                                Authenticity
-                            </Button>
-                        </div>
-
-                        {/* Product metadata */}
-                        <div className="mt-10 min-w-0 grid gap-6 border-t border-white/10 pt-8 sm:grid-cols-2">
-                            <div>
-                                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                                    Product Code
-                                </p>
-                                <p className="mt-2 font-semibold">
-                                    {product.product_code}
-                                </p>
-                            </div>
-
-                            <div>
-                                <p className="text-xs font-bold uppercase tracking-wider text-zinc-500">
-                                    Availability
-                                </p>
-                                <p className="mt-2 font-semibold text-zinc-300">
-                                    Inventory tracking not configured
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Goals */}
-                        {goalTags.length > 0 && (
-                            <div className="mt-8">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-zinc-500">
-                                    Goals
-                                </p>
-
-                                <div className="mt-3 flex flex-wrap gap-2">
-                                    {goalTags.map((goal) => (
-                                        <span
-                                            key={goal}
-                                            className="border border-white/10 px-3 py-2 text-sm font-semibold"
-                                        >
-                                            {goal}
-                                        </span>
-                                    ))}
-                                </div>
-                            </div>
-                        )}
-                    </div>
                 </div>
 
-                {/* Product details */}
-                <section className="mt-20 border-t border-white/10 pt-16">
-                    <div className="grid gap-16 min-w-0 lg:grid-cols-2">
+                {/* =================================================
+                    PRODUCT STORY
+                ================================================= */}
+                <section className="mt-20 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-16">
+                    <div className="grid min-w-0 gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
                         <div>
-                            <p className="text-sm font-bold uppercase tracking-[0.25em] text-red-500">
-                                Product Details
+                            <p className="kong-eyebrow text-[var(--kong-copper-dark)]">
+                                The Kong Standard
                             </p>
 
+                            <h2 className="kong-display mt-4 max-w-xl text-4xl leading-tight text-[var(--kong-plum)] sm:text-5xl">
+                                Built for what comes next.
+                            </h2>
+
+                            <p className="mt-5 max-w-lg text-base leading-7 text-[var(--kong-ink-soft)]">
+                                Clear product information,
+                                purposeful formulation details,
+                                and a straightforward buying
+                                experience — all in one place.
+                            </p>
+                        </div>
+
+                        <div className="min-w-0">
                             {product.long_description && (
-                                <p className="mt-5 whitespace-pre-line text-lg leading-8 text-zinc-300">
+                                <p className="whitespace-pre-line text-lg leading-8 text-[var(--kong-ink-soft)]">
                                     {product.long_description}
                                 </p>
                             )}
 
                             {product.key_ingredients && (
-                                <div className="mt-10">
-                                    <h2 className="text-2xl font-black uppercase">
-                                        Key Ingredients
-                                    </h2>
+                                <div className="mt-10 border-t border-[var(--border-subtle)] pt-8">
+                                    <p className="kong-eyebrow text-[var(--kong-muted)]">
+                                        Key ingredients
+                                    </p>
 
-                                    <p className="mt-4 whitespace-pre-line leading-7 text-zinc-400">
-                                        {product.key_ingredients}
+                                    <p className="mt-4 whitespace-pre-line text-base leading-7 text-[var(--kong-ink-soft)]">
+                                        {
+                                            product.key_ingredients
+                                        }
                                     </p>
                                 </div>
                             )}
 
                             {benefits.length > 0 && (
-                                <div className="mt-10">
-                                    <h2 className="text-2xl font-black uppercase">
+                                <div className="mt-10 border-t border-[var(--border-subtle)] pt-8">
+                                    <p className="kong-eyebrow text-[var(--kong-muted)]">
                                         Benefits
-                                    </h2>
+                                    </p>
 
-                                    <ul className="mt-4 space-y-3">
-                                        {benefits.map((benefit) => (
-                                            <li
-                                                key={benefit}
-                                                className="flex gap-3 text-zinc-300"
-                                            >
-                                                <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-red-500" />
-                                                <span>{benefit}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            )}
-                        </div>
-
-                        <div>
-                            {nutrition.length > 0 && (
-                                <div>
-                                    <h2 className="text-2xl font-black uppercase">
-                                        Nutrition
-                                    </h2>
-
-                                    <div className="mt-5 overflow-hidden border border-white/10">
-                                        {nutrition.map((item) => (
-                                            <div
-                                                key={item.id}
-                                                className="flex justify-between gap-6 border-b border-white/10 px-5 py-4 last:border-b-0"
-                                            >
-                                                <span className="font-semibold text-zinc-300">
-                                                    {item.nutrient_name}
-                                                </span>
-
-                                                <span className="text-right text-zinc-400">
-                                                    {item.amount_claim}
-                                                </span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-
-                            {ingredients.length > 0 && (
-                                <div className="mt-12">
-                                    <h2 className="text-2xl font-black uppercase">
-                                        Ingredients
-                                    </h2>
-
-                                    <div className="mt-5 space-y-3">
-                                        {ingredients.map((item) => (
-                                            <div
-                                                key={item.id}
-                                                className="flex justify-between gap-6 border-b border-white/10 pb-3"
-                                            >
-                                                <span className="text-zinc-300">
-                                                    {item.ingredient}
-                                                </span>
-
-                                                {item.amount_claim && (
-                                                    <span className="text-right text-zinc-500">
-                                                        {item.amount_claim}
+                                    <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+                                        {benefits.map(
+                                            (benefit) => (
+                                                <li
+                                                    key={
+                                                        benefit
+                                                    }
+                                                    className="flex gap-3 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-white/50 p-4 text-sm leading-6 text-[var(--kong-ink-soft)]"
+                                                >
+                                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--kong-plum)] text-[var(--kong-porcelain)]">
+                                                        <Check
+                                                            size={
+                                                                12
+                                                            }
+                                                        />
                                                     </span>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
+
+                                                    <span>
+                                                        {
+                                                            benefit
+                                                        }
+                                                    </span>
+                                                </li>
+                                            )
+                                        )}
+                                    </ul>
                                 </div>
                             )}
                         </div>
                     </div>
                 </section>
 
-                {/* Usage & warnings */}
-                {(product.how_to_use || product.warnings) && (
-                    <section className="mt-20 min-w-0 grid gap-6 border-t border-white/10 pt-16 md:grid-cols-2">
-                        {product.how_to_use && (
-                            <div className="border border-white/10 bg-zinc-950 p-8">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-500">
-                                    How To Use
-                                </p>
+                {/* =================================================
+                    NUTRITION + INGREDIENTS
+                ================================================= */}
+                {(nutrition.length > 0 ||
+                    ingredients.length > 0) && (
+                    <section className="mt-20 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-16">
+                        <div className="mb-10">
+                            <p className="kong-eyebrow text-[var(--kong-copper-dark)]">
+                                Product dossier
+                            </p>
 
-                                <p className="mt-4 whitespace-pre-line leading-7 text-zinc-300">
-                                    {product.how_to_use}
-                                </p>
-                            </div>
-                        )}
+                            <h2 className="kong-display mt-3 text-3xl text-[var(--kong-plum)] sm:text-4xl">
+                                What is inside
+                            </h2>
+                        </div>
 
-                        {product.warnings && (
-                            <div className="border border-white/10 bg-zinc-950 p-8">
-                                <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-500">
-                                    Warnings
-                                </p>
+                        <div className="grid min-w-0 gap-8 lg:grid-cols-2">
+                            {/* Nutrition */}
+                            {nutrition.length > 0 && (
+                                <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-white/55">
+                                    <div className="border-b border-[var(--border-subtle)] px-6 py-5">
+                                        <p className="kong-eyebrow text-[var(--kong-muted)]">
+                                            Nutrition
+                                        </p>
 
-                                <p className="mt-4 whitespace-pre-line leading-7 text-zinc-300">
-                                    {product.warnings}
-                                </p>
-                            </div>
-                        )}
+                                        <h3 className="mt-2 text-xl text-[var(--kong-plum)]">
+                                            Nutritional profile
+                                        </h3>
+                                    </div>
+
+                                    <div>
+                                        {nutrition.map(
+                                            (item) => (
+                                                <div
+                                                    key={
+                                                        item.id
+                                                    }
+                                                    className="grid grid-cols-[1fr_auto] gap-6 border-b border-[var(--border-subtle)] px-6 py-4 last:border-b-0"
+                                                >
+                                                    <span className="text-sm font-semibold text-[var(--kong-ink-soft)]">
+                                                        {
+                                                            item.nutrient_name
+                                                        }
+                                                    </span>
+
+                                                    <span className="text-right text-sm font-medium text-[var(--kong-plum)]">
+                                                        {
+                                                            item.amount_claim
+                                                        }
+                                                    </span>
+                                                </div>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Ingredients */}
+                            {ingredients.length > 0 && (
+                                <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border-subtle)] bg-white/55">
+                                    <div className="border-b border-[var(--border-subtle)] px-6 py-5">
+                                        <p className="kong-eyebrow text-[var(--kong-muted)]">
+                                            Ingredients
+                                        </p>
+
+                                        <h3 className="mt-2 text-xl text-[var(--kong-plum)]">
+                                            Formula details
+                                        </h3>
+                                    </div>
+
+                                    <div className="divide-y divide-[var(--border-subtle)]">
+                                        {ingredients.map(
+                                            (item) => (
+                                                <div
+                                                    key={
+                                                        item.id
+                                                    }
+                                                    className="flex items-start justify-between gap-6 px-6 py-4"
+                                                >
+                                                    <span className="text-sm leading-6 text-[var(--kong-ink-soft)]">
+                                                        {
+                                                            item.ingredient
+                                                        }
+                                                    </span>
+
+                                                    {item.amount_claim && (
+                                                        <span className="shrink-0 text-right text-sm font-medium text-[var(--kong-plum)]">
+                                                            {
+                                                                item.amount_claim
+                                                            }
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            )
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
                     </section>
                 )}
-                {/* Related Products */}
-                <RelatedProducts
-                    productId={product.id}
-                    categoryId={product.category_id}
-                />
+
+                {/* =================================================
+                    USAGE + WARNINGS
+                ================================================= */}
+                {(product.how_to_use ||
+                    product.warnings) && (
+                    <section className="mt-20 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-16">
+                        <div className="grid min-w-0 gap-5 md:grid-cols-2">
+                            {product.how_to_use && (
+                                <div className="rounded-[var(--radius-lg)] bg-[var(--kong-plum)] p-7 text-[var(--kong-porcelain)] sm:p-9">
+                                    <p className="kong-eyebrow text-[var(--kong-copper-light)]">
+                                        How to use
+                                    </p>
+
+                                    <p className="mt-5 whitespace-pre-line text-base leading-7 text-[var(--kong-porcelain)]/80">
+                                        {
+                                            product.how_to_use
+                                        }
+                                    </p>
+                                </div>
+                            )}
+
+                            {product.warnings && (
+                                <div className="rounded-[var(--radius-lg)] border border-[var(--border-medium)] bg-[var(--kong-stone-light)] p-7 sm:p-9">
+                                    <p className="kong-eyebrow text-[var(--kong-copper-dark)]">
+                                        Important information
+                                    </p>
+
+                                    <p className="mt-5 whitespace-pre-line text-base leading-7 text-[var(--kong-ink-soft)]">
+                                        {product.warnings}
+                                    </p>
+                                </div>
+                            )}
+                        </div>
+                    </section>
+                )}
+
+                {/* =================================================
+                    RELATED PRODUCTS
+                ================================================= */}
+                <section className="mt-20 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-16">
+                    <RelatedProducts
+                        productId={product.id}
+                        categoryId={product.category_id}
+                    />
+                </section>
             </div>
         </main>
-
     );
 }

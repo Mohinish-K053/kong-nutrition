@@ -1,8 +1,33 @@
-import { OrganizationJsonLd } from "@/components/seo/organization-json-ld";
 import type { Metadata } from "next";
+import {
+  DM_Mono,
+  Manrope,
+  Space_Grotesk,
+} from "next/font/google";
 
 import "./globals.css";
 import { Header } from "@/components/layout/header";
+
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-space-grotesk",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+const dmMono = DM_Mono({
+  variable: "--font-dm-mono",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500"],
+});
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
@@ -73,9 +98,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN">
+    <html
+      lang="en-IN"
+      className={`${spaceGrotesk.variable} ${manrope.variable} ${dmMono.variable}`}
+    >
       <body>
-        <OrganizationJsonLd />
         <Header />
         {children}
       </body>

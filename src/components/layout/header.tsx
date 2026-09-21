@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import {
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  User,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { SearchAutocomplete } from "@/components/products/search-autocomplete";
@@ -21,7 +28,7 @@ export function Header() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const cartItemCount = useCartStore((state) =>
-    state.items.reduce((total, item) => total + item.quantity, 0)
+    state.items.reduce((total, item) => total + item.quantity, 0),
   );
 
   function closeSearch() {
@@ -32,6 +39,14 @@ export function Header() {
   function openSearch() {
     setMobileMenuOpen(false);
     setSearchOpen(true);
+  }
+
+  function toggleSearch() {
+    if (searchOpen) {
+      closeSearch();
+    } else {
+      openSearch();
+    }
   }
 
   function openMobileMenu() {
@@ -54,181 +69,257 @@ export function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-black/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 md:px-6">
-          {/* Logo */}
+      {/* =========================================================
+          DESKTOP / MOBILE HEADER
+          ========================================================= */}
+      <header className="sticky top-0 z-50 border-b border-[var(--border-subtle)] bg-[rgba(245,241,234,0.92)] backdrop-blur-xl">
+        <div className="mx-auto flex h-[76px] max-w-[1600px] items-center justify-between px-5 sm:px-8 lg:px-10">
+          {/* =====================================================
+              BRAND
+              ===================================================== */}
           <Link
             href="/"
-            className="text-xl font-black tracking-tight md:text-2xl"
+            aria-label="Kong Nutrition home"
+            className="group flex shrink-0 items-center"
           >
-            KONG<span className="text-red-500">.</span>
+            <span className="font-display text-[1.65rem] font-bold leading-none tracking-[-0.08em] text-[var(--kong-plum)] transition-colors duration-300 group-hover:text-[var(--kong-copper)]">
+              KONG
+            </span>
+
+            <span className="ml-1.5 h-1.5 w-1.5 rounded-full bg-[var(--kong-copper)] transition-transform duration-300 group-hover:scale-125" />
           </Link>
 
-          {/* Desktop navigation */}
+          {/* =====================================================
+              DESKTOP NAVIGATION
+              ===================================================== */}
           <nav className="hidden items-center gap-7 lg:flex">
             {navigation.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-sm font-bold tracking-wide text-zinc-300 transition-colors hover:text-red-500"
+                className="group relative py-2 font-mono text-[0.67rem] font-medium tracking-[0.14em] text-[var(--kong-ink-soft)] transition-colors duration-300 hover:text-[var(--kong-plum)]"
               >
                 {item.label}
+
+                <span className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-[var(--kong-copper)] transition-transform duration-300 group-hover:scale-x-100" />
               </Link>
             ))}
           </nav>
 
-          {/* Header actions */}
-          <div className="flex items-center gap-2">
+          {/* =====================================================
+              ACTIONS
+              ===================================================== */}
+          <div className="flex items-center gap-1">
             {/* Search */}
-            {searchOpen ? (
-              <div className="hidden w-72 sm:block lg:w-80">
-                <SearchAutocomplete
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  onClose={closeSearch}
+            <button
+              type="button"
+              aria-label={searchOpen ? "Close search" : "Search"}
+              aria-expanded={searchOpen}
+              onClick={toggleSearch}
+              className="group flex h-10 w-10 items-center justify-center rounded-full text-[var(--kong-ink-soft)] transition-all duration-300 hover:bg-[var(--kong-stone-light)] hover:text-[var(--kong-plum)]"
+            >
+              {searchOpen ? (
+                <X
+                  size={19}
+                  strokeWidth={1.7}
+                  className="transition-transform duration-300 group-hover:rotate-90"
                 />
-              </div>
-            ) : (
-              <button
-                type="button"
-                aria-label="Search"
-                onClick={openSearch}
-                className="rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500"
-              >
-                <Search size={20} />
-              </button>
-            )}
+              ) : (
+                <Search
+                  size={19}
+                  strokeWidth={1.7}
+                  className="transition-transform duration-300 group-hover:scale-110"
+                />
+              )}
+            </button>
 
             {/* Wishlist */}
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="hidden rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500 sm:block"
+              className="group hidden h-10 w-10 items-center justify-center rounded-full text-[var(--kong-ink-soft)] transition-all duration-300 hover:bg-[var(--kong-stone-light)] hover:text-[var(--kong-plum)] sm:flex"
             >
-              <Heart size={20} />
+              <Heart
+                size={18}
+                strokeWidth={1.7}
+                className="transition-transform duration-300 group-hover:scale-110"
+              />
             </Link>
 
             {/* Account */}
             <Link
               href="/account"
               aria-label="Account"
-              className="hidden rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500 sm:block"
+              className="group hidden h-10 w-10 items-center justify-center rounded-full text-[var(--kong-ink-soft)] transition-all duration-300 hover:bg-[var(--kong-stone-light)] hover:text-[var(--kong-plum)] sm:flex"
             >
-              <User size={20} />
+              <User
+                size={18}
+                strokeWidth={1.7}
+                className="transition-transform duration-300 group-hover:scale-110"
+              />
             </Link>
 
             {/* Cart */}
             <Link
               href="/cart"
-              aria-label="Shopping cart"
-              className="relative rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500"
+              aria-label={`Shopping cart${
+                cartItemCount > 0 ? `, ${cartItemCount} items` : ""
+              }`}
+              className="group relative ml-0.5 flex h-10 w-10 items-center justify-center rounded-full text-[var(--kong-plum)] transition-all duration-300 hover:bg-[var(--kong-plum)] hover:text-[var(--kong-porcelain)]"
             >
-              <ShoppingBag size={20} />
+              <ShoppingBag
+                size={18}
+                strokeWidth={1.7}
+                className="transition-transform duration-300 group-hover:scale-110"
+              />
 
-              {cartItemCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
+              {cartItemCount > 0 ? (
+                <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--kong-copper)] px-1 font-mono text-[0.55rem] font-medium leading-none text-white">
                   {cartItemCount > 99 ? "99+" : cartItemCount}
                 </span>
-              )}
+              ) : null}
             </Link>
 
-            {/* Mobile menu button */}
+            {/* Mobile menu */}
             <button
               type="button"
-              aria-label="Open menu"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileMenuOpen}
-              onClick={openMobileMenu}
-              className="rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500 lg:hidden"
+              onClick={
+                mobileMenuOpen ? closeMobileMenu : openMobileMenu
+              }
+              className="group ml-0.5 flex h-10 w-10 items-center justify-center rounded-full text-[var(--kong-plum)] transition-all duration-300 hover:bg-[var(--kong-stone-light)] lg:hidden"
             >
-              <Menu size={22} />
+              {mobileMenuOpen ? (
+                <X
+                  size={21}
+                  strokeWidth={1.7}
+                  className="transition-transform duration-300 group-hover:rotate-90"
+                />
+              ) : (
+                <Menu
+                  size={21}
+                  strokeWidth={1.7}
+                  className="transition-transform duration-300 group-hover:scale-110"
+                />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile search */}
-        {searchOpen && (
-          <div className="border-t border-white/10 bg-black px-4 py-3 sm:hidden">
-            <SearchAutocomplete
-              value={searchQuery}
-              onChange={setSearchQuery}
-              onClose={closeSearch}
-            />
+        {/* =======================================================
+            SEARCH PANEL
+            ======================================================= */}
+        {searchOpen ? (
+          <div className="border-t border-[var(--border-subtle)] bg-[var(--kong-porcelain)] px-5 py-4 sm:px-8 lg:px-10">
+            <div className="mx-auto max-w-[900px]">
+              <SearchAutocomplete
+                value={searchQuery}
+                onChange={setSearchQuery}
+                onClose={closeSearch}
+              />
+            </div>
           </div>
-        )}
+        ) : null}
       </header>
 
-      {/* Mobile menu is outside the header stacking context */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-9999 overflow-y-auto bg-black lg:hidden">
-          <div className="min-h-screen bg-black">
-            {/* Menu header */}
-            <div className="flex h-16 items-center justify-between border-b border-white/10 bg-black px-4">
+      {/* =========================================================
+          MOBILE MENU
+          ========================================================= */}
+      {mobileMenuOpen ? (
+        <div className="fixed inset-0 z-[9999] overflow-y-auto bg-[var(--kong-porcelain)] lg:hidden">
+          <div className="flex min-h-screen flex-col">
+            {/* Mobile menu header */}
+            <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-[var(--border-subtle)] px-5 sm:px-8">
               <Link
                 href="/"
                 onClick={closeMobileMenu}
-                className="text-xl font-black tracking-tight"
+                aria-label="Kong Nutrition home"
+                className="group flex items-center"
               >
-                KONG<span className="text-red-500">.</span>
+                <span className="font-display text-[1.65rem] font-bold leading-none tracking-[-0.08em] text-[var(--kong-plum)]">
+                  KONG
+                </span>
+
+                <span className="ml-1.5 h-1.5 w-1.5 rounded-full bg-[var(--kong-copper)]" />
               </Link>
 
               <button
                 type="button"
                 aria-label="Close menu"
                 onClick={closeMobileMenu}
-                className="rounded-full p-2 text-white transition-colors hover:bg-white/10 hover:text-red-500"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--kong-plum)] transition-colors duration-300 hover:bg-[var(--kong-stone-light)]"
               >
-                <X size={24} />
+                <X size={22} strokeWidth={1.7} />
               </button>
             </div>
 
-            {/* Main navigation */}
-            <nav className="px-6 py-6">
-              {navigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={closeMobileMenu}
-                  className="flex border-b border-white/10 py-5 text-2xl font-black text-white transition-colors hover:text-red-500"
-                >
-                  {item.label}
-                </Link>
-              ))}
+            {/* Mobile navigation */}
+            <nav className="flex flex-1 flex-col px-5 py-8 sm:px-8">
+              <div>
+                <p className="kong-eyebrow mb-4 text-[var(--kong-copper)]">
+                  KONG NUTRITION
+                </p>
 
-              {/* Account links */}
-              <div className="mt-6 border-t border-white/10 pt-2">
-                <Link
-                  href="/wishlist"
-                  onClick={closeMobileMenu}
-                  className="flex border-b border-white/10 py-5 text-xl font-bold text-zinc-300 transition-colors hover:text-red-500"
-                >
-                  WISHLIST
-                </Link>
+                {navigation.map((item, index) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={closeMobileMenu}
+                    className="group flex items-center justify-between border-b border-[var(--border-subtle)] py-5"
+                  >
+                    <span className="font-display text-[2rem] font-medium tracking-[-0.045em] text-[var(--kong-plum)] transition-transform duration-300 group-hover:translate-x-1">
+                      {item.label}
+                    </span>
 
-                <Link
-                  href="/account"
-                  onClick={closeMobileMenu}
-                  className="flex border-b border-white/10 py-5 text-xl font-bold text-zinc-300 transition-colors hover:text-red-500"
-                >
-                  ACCOUNT
-                </Link>
+                    <span className="font-mono text-[0.65rem] tracking-[0.12em] text-[var(--kong-copper)]">
+                      0{index + 1}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Mobile account area */}
+              <div className="mt-auto pt-10">
+                <div className="grid grid-cols-2 gap-3">
+                  <Link
+                    href="/wishlist"
+                    onClick={closeMobileMenu}
+                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-[var(--kong-plum)] transition-all duration-300 hover:border-[var(--kong-plum)] hover:bg-[var(--kong-stone-light)]"
+                  >
+                    WISHLIST
+                  </Link>
+
+                  <Link
+                    href="/account"
+                    onClick={closeMobileMenu}
+                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-[var(--kong-plum)] transition-all duration-300 hover:border-[var(--kong-plum)] hover:bg-[var(--kong-stone-light)]"
+                  >
+                    ACCOUNT
+                  </Link>
+                </div>
 
                 <Link
                   href="/cart"
                   onClick={closeMobileMenu}
-                  className="flex border-b border-white/10 py-5 text-xl font-bold text-zinc-300 transition-colors hover:text-red-500"
+                  className="mt-3 flex h-14 items-center justify-center rounded-full bg-[var(--kong-plum)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-[var(--kong-porcelain)] transition-all duration-300 hover:bg-[var(--kong-plum-soft)]"
                 >
                   CART
-                  {cartItemCount > 0 && (
-                    <span className="ml-2 text-red-500">
+                  {cartItemCount > 0 ? (
+                    <span className="ml-2 text-[var(--kong-copper-light)]">
                       ({cartItemCount > 99 ? "99+" : cartItemCount})
                     </span>
-                  )}
+                  ) : null}
                 </Link>
+
+                <p className="kong-technical mt-6 text-center text-[var(--kong-muted)]">
+                  PERFORMANCE / LIFESTYLE / EVERYDAY
+                </p>
               </div>
             </nav>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 }
