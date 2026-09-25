@@ -207,7 +207,8 @@ export async function POST(request: Request) {
                         size_weight,
                         servings,
                         mrp,
-                        sale_price
+                        sale_price,
+                        stock_qty
                     `)
                     .in("id", variantIds)
                 : { data: [], error: null };
@@ -394,7 +395,7 @@ export async function POST(request: Request) {
                     payment_method: body.paymentMethod,
                     order_status:
                         body.paymentMethod === "cod"
-                            ? "placed"
+                            ? "pending"
                             : "pending_payment",
                 })
                 .select("id, order_number")
@@ -443,6 +444,56 @@ export async function POST(request: Request) {
                 },
                 { status: 500 }
             );
+        }
+
+        /*
+ * Finalize inventory for COD orders.
+ *
+ * Online orders remain pending until Razorpay payment
+ * has been independently verified.
+ */
+        if (body.paymentMethod === "cod") {
+            const { data: inventoryResult, error: inventoryError } =
+                await supabase.rpc(
+                    "finalize_order_inventory",
+                    {
+                        p_order_id: order.id,
+                    }
+                );
+
+            if (inventoryError) {
+                console.error(
+                    "Failed to finalize COD inventory:",
+                    JSON.stringify(inventoryError, null, 2)
+                );
+
+                await supabase
+                    .from("orders")
+                    .update({
+                        order_status: "cancelled",
+                        updated_at: new Date().toISOString(),
+                    })
+                    .eq("id", order.id)
+                    .eq("order_status", "pending");
+
+                return NextResponse.json(
+                    {
+                        error:
+                            "One or more products are currently out of stock. Please review your cart and try again.",
+                    },
+                    { status: 409 }
+                );
+            }
+
+            if (!inventoryResult?.success) {
+                return NextResponse.json(
+                    {
+                        error:
+                            "We could not confirm product availability. Please try again.",
+                    },
+                    { status: 409 }
+                );
+            }
         }
 
         /*

@@ -41,6 +41,11 @@ export function VariantSelector({
         variants.find((variant) => variant.id === selectedVariantId) ??
         null;
 
+    const selectedVariantAvailable =
+        selectedVariant !== null &&
+        (selectedVariant.stock_qty === null ||
+            selectedVariant.stock_qty > 0);
+
     const selectedPrice =
         selectedVariant?.sale_price ??
         selectedVariant?.mrp ??
@@ -87,7 +92,15 @@ export function VariantSelector({
             ====================================================== */}
             <div className="mt-5 grid gap-3">
                 {variants.map((variant, index) => {
-                    const isSelected = variant.id === selectedVariantId;
+                    const isOutOfStock =
+                        variant.stock_qty !== null &&
+                        variant.stock_qty <= 0;
+
+                    const isInventoryConfigured =
+                        variant.stock_qty !== null;
+
+                    const isSelected =
+                        variant.id === selectedVariantId;
 
                     const variantPrice =
                         variant.sale_price ?? variant.mrp;
@@ -103,12 +116,24 @@ export function VariantSelector({
                         <button
                             key={variant.id}
                             type="button"
-                            onClick={() => onVariantChange(variant.id)}
+                            disabled={isOutOfStock}
+                            onClick={() => {
+                                if (!isOutOfStock) {
+                                    onVariantChange(variant.id);
+                                }
+                            }}
                             aria-pressed={isSelected}
+                            aria-label={
+                                isOutOfStock
+                                    ? `${variantName} ${variant.size_weight ?? ""} — out of stock`
+                                    : `${variantName} ${variant.size_weight ?? ""}`
+                            }
                             className={`group relative w-full overflow-hidden rounded-[20px] border p-4 text-left transition-[transform,border-color,background-color,box-shadow] duration-300 sm:p-5 ${
-                                isSelected
-                                    ? "border-[var(--kong-plum)] bg-[var(--kong-porcelain)] shadow-[0_12px_30px_rgba(53,30,41,0.09)]"
-                                    : "border-[var(--border-subtle)] bg-white/35 hover:-translate-y-0.5 hover:border-[var(--kong-copper)]/60 hover:bg-white/60"
+                                isOutOfStock
+                                    ? "cursor-not-allowed border-[var(--border-subtle)] bg-[var(--kong-stone-light)]/50 opacity-55"
+                                    : isSelected
+                                      ? "border-[var(--kong-plum)] bg-[var(--kong-porcelain)] shadow-[0_12px_30px_rgba(53,30,41,0.09)]"
+                                      : "border-[var(--border-subtle)] bg-white/35 hover:-translate-y-0.5 hover:border-[var(--kong-copper)]/60 hover:bg-white/60"
                             }`}
                         >
                             {/* Active rail */}
@@ -155,6 +180,16 @@ export function VariantSelector({
                                                     {variant.servings} SERVINGS
                                                 </span>
                                             ) : null}
+
+                                            {isOutOfStock ? (
+                                                <span className="font-mono text-[0.6rem] font-semibold tracking-[0.06em] text-[var(--kong-error)]">
+                                                    OUT OF STOCK
+                                                </span>
+                                            ) : isInventoryConfigured ? (
+                                                <span className="font-mono text-[0.6rem] tracking-[0.06em] text-[var(--kong-success)]">
+                                                    IN STOCK
+                                                </span>
+                                            ) : null}
                                         </div>
                                     </div>
                                 </div>
@@ -162,12 +197,18 @@ export function VariantSelector({
                                 <div className="flex shrink-0 items-center gap-3">
                                     <div className="text-right">
                                         <p className="kong-price text-base text-[var(--kong-plum)]">
-                                            ₹{variantPrice.toLocaleString("en-IN")}
+                                            ₹
+                                            {variantPrice.toLocaleString(
+                                                "en-IN"
+                                            )}
                                         </p>
 
                                         {hasDiscount ? (
                                             <p className="mt-1 text-[0.68rem] text-[var(--kong-muted)] line-through">
-                                                ₹{variant.mrp.toLocaleString("en-IN")}
+                                                ₹
+                                                {variant.mrp.toLocaleString(
+                                                    "en-IN"
+                                                )}
                                             </p>
                                         ) : null}
                                     </div>
@@ -194,7 +235,7 @@ export function VariantSelector({
             {/* ======================================================
                 SELECTED SUMMARY
             ====================================================== */}
-            {selectedVariant ? (
+            {selectedVariant && selectedVariantAvailable ? (
                 <div className="mt-5 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--kong-stone-light)]/70 p-4 sm:p-5">
                     <div className="flex items-center justify-between gap-4">
                         <div className="min-w-0">
@@ -222,7 +263,7 @@ export function VariantSelector({
             {/* ======================================================
                 ADD TO CART
             ====================================================== */}
-            {selectedVariant ? (
+            {selectedVariant && selectedVariantAvailable ? (
                 <div className="mt-5">
                     <AddToCartButton
                         productId={productId}
@@ -238,6 +279,14 @@ export function VariantSelector({
                         price={selectedPrice}
                         image={image}
                     />
+                </div>
+            ) : null}
+
+            {!selectedVariantAvailable ? (
+                <div className="mt-5 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--kong-stone-light)]/70 p-4 text-center">
+                    <p className="font-mono text-[0.62rem] font-semibold tracking-[0.08em] text-[var(--kong-error)]">
+                        SELECT AN AVAILABLE VARIANT TO CONTINUE
+                    </p>
                 </div>
             ) : null}
 

@@ -122,9 +122,7 @@ export async function POST(request: Request) {
     /*
      * The Razorpay order ID must match the KONG order.
      */
-    if (
-      order.razorpay_order_id !== body.razorpayOrderId
-    ) {
+    if (order.razorpay_order_id !== body.razorpayOrderId) {
       return NextResponse.json(
         {
           error:
@@ -267,48 +265,25 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Signature + Razorpay API verification are both successful.
-     * Mark the KONG order as paid.
+     * Payment verification succeeded.
+     *
+     * Store the Razorpay payment ID first, then let the trusted
+     * database function atomically finalize inventory and order state.
      */
-    const { data: updatedOrder, error: updateError } =
+    const { error: paymentIdError } =
       await supabase
         .from("orders")
         .update({
-          payment_status: "paid",
           razorpay_payment_id: body.razorpayPaymentId,
-          order_status: "placed",
           updated_at: new Date().toISOString(),
         })
         .eq("id", order.id)
-        .eq("payment_status", "pending")
-        .select("order_number")
-        .single();
+        .eq("payment_status", "pending");
 
-    if (updateError || !updatedOrder) {
-      /*
-       * Another request/webhook may have completed the order
-       * between our initial read and this update.
-       */
-      const { data: latestOrder } =
-        await supabase
-          .from("orders")
-          .select(
-            "order_number, payment_status"
-          )
-          .eq("id", order.id)
-          .single();
-
-      if (latestOrder?.payment_status === "paid") {
-        return NextResponse.json({
-          success: true,
-          orderNumber: latestOrder.order_number,
-          paymentStatus: "paid",
-        });
-      }
-
+    if (paymentIdError) {
       console.error(
-        "Failed to update paid order:",
-        JSON.stringify(updateError, null, 2)
+        "Failed to save Razorpay payment ID:",
+        JSON.stringify(paymentIdError, null, 2)
       );
 
       return NextResponse.json(
@@ -320,9 +295,55 @@ export async function POST(request: Request) {
       );
     }
 
+    /*
+     * Finalize inventory and mark the order paid.
+     *
+     * The database function performs the stock validation and
+     * deduction using row locks and is safe to call repeatedly.
+     */
+    const {
+      data: inventoryResult,
+      error: inventoryError,
+    } = await supabase.rpc(
+      "finalize_order_inventory",
+      {
+        p_order_id: order.id,
+      }
+    );
+
+    if (inventoryError) {
+      console.error(
+        "Failed to finalize online order inventory:",
+        JSON.stringify(inventoryError, null, 2)
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Payment was received, but inventory could not be finalized. Please contact support.",
+        },
+        { status: 500 }
+      );
+    }
+
+    if (!inventoryResult?.success) {
+      console.error(
+        "Inventory finalization returned an unsuccessful result:",
+        JSON.stringify(inventoryResult, null, 2)
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Payment was verified, but the order could not be finalized. Please contact support.",
+        },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
       success: true,
-      orderNumber: updatedOrder.order_number,
+      orderNumber: order.order_number,
       paymentStatus: "paid",
     });
   } catch (error) {

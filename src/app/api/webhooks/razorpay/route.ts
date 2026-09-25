@@ -1,4 +1,5 @@
 import crypto from "crypto";
+
 import { NextResponse } from "next/server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -99,8 +100,9 @@ export async function POST(request: Request) {
     const eventName = event.event;
 
     /*
-     * We currently use payment.captured as the authoritative
-     * webhook event for successful online payments.
+     * We currently use payment.captured as the
+     * authoritative webhook event for successful
+     * online payments.
      */
     if (eventName !== "payment.captured") {
       return NextResponse.json({
@@ -134,7 +136,10 @@ export async function POST(request: Request) {
       });
     }
 
-    if (paymentStatus && paymentStatus !== "captured") {
+    if (
+      paymentStatus &&
+      paymentStatus !== "captured"
+    ) {
       console.error(
         "Ignoring payment.captured webhook with unexpected payment status:",
         paymentStatus
@@ -194,8 +199,8 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Only online orders may be marked paid from a
-     * Razorpay payment event.
+     * Only online orders may be finalized from
+     * a Razorpay payment event.
      */
     if (order.payment_method !== "online") {
       console.error(
@@ -213,8 +218,8 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Verify the webhook payment amount against the KONG
-     * order total before changing payment state.
+     * Verify the webhook payment amount against
+     * the KONG order total.
      */
     const expectedAmount = Math.round(
       Number(order.total) * 100
@@ -249,7 +254,10 @@ export async function POST(request: Request) {
       );
 
       return NextResponse.json(
-        { error: "Payment amount does not match order." },
+        {
+          error:
+            "Payment amount does not match order.",
+        },
         { status: 400 }
       );
     }
@@ -264,17 +272,21 @@ export async function POST(request: Request) {
       );
 
       return NextResponse.json(
-        { error: "Payment currency does not match order." },
+        {
+          error:
+            "Payment currency does not match order.",
+        },
         { status: 400 }
       );
     }
 
     /*
-     * Idempotency:
+     * If the order is already paid, the webhook is
+     * safely idempotent.
      *
-     * Razorpay may retry the same webhook.
-     * If KONG already marked the order paid, acknowledge
-     * the duplicate without changing anything.
+     * This also covers a webhook arriving after the
+     * browser verification endpoint already finalized
+     * the order.
      */
     if (order.payment_status === "paid") {
       return NextResponse.json({
@@ -283,67 +295,90 @@ export async function POST(request: Request) {
     }
 
     /*
-     * Update only a currently-pending payment.
+     * Save the Razorpay payment ID first.
      *
-     * This prevents a later/duplicate event from changing
-     * an order that has moved into another payment state.
+     * The trusted database function below owns the
+     * actual payment-state transition, stock validation,
+     * stock deduction, and order placement.
      */
-    const { data: updatedOrder, error: updateError } =
+    const { error: paymentIdError } =
       await supabase
         .from("orders")
         .update({
-          payment_status: "paid",
           razorpay_payment_id:
             razorpayPaymentId,
-          order_status: "placed",
           updated_at: new Date().toISOString(),
         })
         .eq("id", order.id)
-        .eq("payment_status", "pending")
-        .select("id, order_number")
-        .maybeSingle();
+        .eq("payment_status", "pending");
 
-    if (updateError) {
+    if (paymentIdError) {
       console.error(
-        "Failed to update order from webhook:",
-        JSON.stringify(updateError, null, 2)
+        "Failed to save Razorpay payment ID from webhook:",
+        JSON.stringify(paymentIdError, null, 2)
       );
 
       return NextResponse.json(
-        { error: "Unable to update order." },
+        {
+          error:
+            "Unable to update payment.",
+        },
         { status: 500 }
       );
     }
 
     /*
-     * If no row was updated, another request may have
-     * completed the payment at the same time.
+     * Finalize inventory and order state through
+     * the trusted database function.
      *
-     * Re-read the order so duplicate webhook delivery
-     * remains safely idempotent.
+     * The function:
+     * - locks the order
+     * - locks inventory rows
+     * - validates stock
+     * - deducts stock
+     * - marks payment as paid
+     * - marks the order as placed
+     * - remains idempotent
+     *
+     * The browser verification endpoint uses the
+     * same function, so both paths share one source
+     * of truth.
      */
-    if (!updatedOrder) {
-      const { data: latestOrder } =
-        await supabase
-          .from("orders")
-          .select(
-            "order_number, payment_status"
-          )
-          .eq("id", order.id)
-          .single();
-
-      if (
-        latestOrder?.payment_status === "paid"
-      ) {
-        return NextResponse.json({
-          received: true,
-        });
+    const {
+      data: inventoryResult,
+      error: inventoryError,
+    } = await supabase.rpc(
+      "finalize_order_inventory",
+      {
+        p_order_id: order.id,
       }
+    );
+
+    if (inventoryError) {
+      console.error(
+        "Failed to finalize order from Razorpay webhook:",
+        JSON.stringify(inventoryError, null, 2)
+      );
 
       return NextResponse.json(
         {
           error:
-            "Unable to confirm payment state.",
+            "Payment was received, but the order could not be finalized.",
+        },
+        { status: 500 }
+      );
+    }
+
+    if (!inventoryResult?.success) {
+      console.error(
+        "Webhook inventory finalization was unsuccessful:",
+        JSON.stringify(inventoryResult, null, 2)
+      );
+
+      return NextResponse.json(
+        {
+          error:
+            "Payment was received, but the order could not be finalized.",
         },
         { status: 500 }
       );
