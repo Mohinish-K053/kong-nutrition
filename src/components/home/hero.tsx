@@ -19,14 +19,15 @@ import { KongHeroScene } from "@/components/home/kong-hero-scene";
 const heroSlides = [
   {
     number: "01",
-    eyebrow: "KONG PERFORMANCE / PROTEIN",
+    eyebrow: "KONG PERFORMANCE / HYBRID PROTEIN",
     title: "BUILT FOR\nTHE WORK.",
     description:
-      "Protein nutrition designed to become part of the routine you put in every day.",
-    product: "WHEY PROTEIN",
-    image: "/products/Kong malai kulfi 1.8KG-Front-View.png",
-    alt: "Kong Whey Protein Malai Kulfi",
-    href: "/shop",
+      "Advanced protein nutrition designed to become part of the routine you put in every day.",
+    product: "HYBRID WHEY",
+    image:
+      "/products/Kong-Hybrid-Whey-Belgian-Chocolate-1KG-Front-View.png",
+    alt: "Kong Hybrid Whey Belgian Chocolate",
+    href: "/shop/kn-pm-006-kong-hybrid-whey",
     tag: "PROTEIN",
     photo:
       "https://images.pexels.com/photos/32695888/pexels-photo-32695888.jpeg?auto=compress&cs=tinysrgb&w=1800",
@@ -160,17 +161,17 @@ export function Hero() {
               reduceMotion
                 ? undefined
                 : {
-                    scale: [1, 1.018, 1],
-                  }
+                  scale: [1, 1.018, 1],
+                }
             }
             transition={
               reduceMotion
                 ? undefined
                 : {
-                    duration: 9,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }
+                  duration: 9,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
             }
           />
 
@@ -209,9 +210,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      x: [0, 28, -8, 0],
-                      y: [0, -20, 8, 0],
-                    }
+                    x: [0, 28, -8, 0],
+                    y: [0, -20, 8, 0],
+                  }
               }
               transition={{
                 duration: 8,
@@ -226,9 +227,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      y: [0, -12, 0],
-                      opacity: [0.35, 0.8, 0.35],
-                    }
+                    y: [0, -12, 0],
+                    opacity: [0.35, 0.8, 0.35],
+                  }
               }
               transition={{
                 duration: 4,
@@ -243,9 +244,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      y: [0, 10, 0],
-                      x: [0, -8, 0],
-                    }
+                    y: [0, 10, 0],
+                    x: [0, -8, 0],
+                  }
               }
               transition={{
                 duration: 5,
@@ -286,9 +287,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      scale: [1, 1.04, 1],
-                      opacity: [0.15, 0.3, 0.15],
-                    }
+                    scale: [1, 1.04, 1],
+                    opacity: [0.15, 0.3, 0.15],
+                  }
               }
               transition={{
                 duration: 5,
@@ -312,13 +313,13 @@ export function Hero() {
                 animate={
                   reduceMotion
                     ? {
-                        x: "0%",
-                        opacity: 0.12,
-                      }
+                      x: "0%",
+                      opacity: 0.12,
+                    }
                     : {
-                        x: "-30%",
-                        opacity: [0, 0.5, 0],
-                      }
+                      x: "-30%",
+                      opacity: [0, 0.5, 0],
+                    }
                 }
                 transition={{
                   duration: 2 + line * 0.15,
@@ -343,9 +344,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      scale: [1, 1.16, 1],
-                      opacity: [0.15, 0.3, 0.15],
-                    }
+                    scale: [1, 1.16, 1],
+                    opacity: [0.15, 0.3, 0.15],
+                  }
               }
               transition={{
                 duration: 6,
@@ -360,9 +361,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      scale: [1.12, 1, 1.12],
-                      opacity: [0.18, 0.08, 0.18],
-                    }
+                    scale: [1.12, 1, 1.12],
+                    opacity: [0.18, 0.08, 0.18],
+                  }
               }
               transition={{
                 duration: 8,
@@ -551,9 +552,9 @@ export function Hero() {
                 reduceMotion
                   ? undefined
                   : {
-                      scale: [1, 1.035, 1],
-                      opacity: [0.72, 0.9, 0.72],
-                    }
+                    scale: [1, 1.035, 1],
+                    opacity: [0.72, 0.9, 0.72],
+                  }
               }
               transition={{
                 duration: 6,
@@ -614,10 +615,10 @@ export function Hero() {
                   y: reduceMotion
                     ? { duration: 0 }
                     : {
-                        duration: 4.8,
-                        repeat: Infinity,
-                        ease: "easeInOut",
-                      },
+                      duration: 4.8,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    },
                   scale: {
                     duration: 0.8,
                     ease: EASE,
@@ -674,9 +675,9 @@ export function Hero() {
                       reduceMotion
                         ? undefined
                         : {
-                            scale: [1, 1.15, 1],
-                            opacity: [0.7, 1, 0.7],
-                          }
+                          scale: [1, 1.15, 1],
+                          opacity: [0.7, 1, 0.7],
+                        }
                     }
                     transition={{
                       duration: 2.4,
@@ -716,11 +717,10 @@ export function Hero() {
                 className="group flex h-8 items-center"
               >
                 <span
-                  className={`h-[2px] rounded-full transition-all duration-500 ${
-                    index === currentSlide
+                  className={`h-[2px] rounded-full transition-all duration-500 ${index === currentSlide
                       ? "w-14 bg-[#c4977e]"
                       : "w-5 bg-white/25 group-hover:bg-white/60"
-                  }`}
+                    }`}
                 />
               </button>
             ))}
@@ -768,9 +768,9 @@ export function Hero() {
             reduceMotion
               ? undefined
               : {
-                  y: [0, 5, 0],
-                  opacity: [0.45, 0.8, 0.45],
-                }
+                y: [0, 5, 0],
+                opacity: [0.45, 0.8, 0.45],
+              }
           }
           transition={{
             duration: 2.4,

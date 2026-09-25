@@ -274,8 +274,8 @@ export function EditorialSections() {
                                         : "Kong film coming soon"
                                 }
                                 className={`flex h-24 w-24 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-lg transition-transform duration-200 sm:h-28 sm:w-28 ${KONG_VIDEO_URL
-                                        ? "hover:scale-105"
-                                        : "cursor-default opacity-80"
+                                    ? "hover:scale-105"
+                                    : "cursor-default opacity-80"
                                     }`}
                             >
                                 <Play size={26} fill="currentColor" className="ml-1" />
@@ -299,7 +299,7 @@ export function EditorialSections() {
                         <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-8 lg:p-10">
                             <div className="max-w-2xl">
                                 <p className="kong-eyebrow text-[#c4977e]">
-                                    KONG WHEY PROTEIN
+                                    KONG HYBRID WHEY
                                 </p>
 
                                 <h3 className="mt-4 font-display text-4xl font-semibold leading-[0.88] tracking-[-0.06em] sm:text-6xl">
@@ -333,7 +333,7 @@ export function EditorialSections() {
             </section>
 
             {/* =========================================================
-          WHY KONG WHEY
+          WHY KONG HYBRID WHEY
       ========================================================= */}
             <section className="relative overflow-hidden bg-[var(--kong-porcelain)] px-5 py-24 sm:px-8 lg:px-12 lg:py-36 xl:px-16">
                 <div className="pointer-events-none absolute -right-40 top-20 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(169,120,93,0.09),transparent_68%)] blur-2xl" />
@@ -361,8 +361,8 @@ export function EditorialSections() {
 
                             <p className="mt-7 max-w-xl text-lg leading-8 text-[var(--kong-ink-soft)]">
                                 Protein is an important part of nutrition, and whey can be a
-                                convenient way to add protein to the day. Kong Whey is designed
-                                to fit alongside regular meals, training and everyday habits.
+                                convenient way to add protein to the day. Kong Hybrid Whey is
+                                designed to fit alongside regular meals, training and everyday habits.
                             </p>
                         </div>
 
@@ -423,7 +423,7 @@ export function EditorialSections() {
                             <span className="h-px w-12 bg-[var(--kong-copper)]" />
 
                             <span className="kong-eyebrow text-[var(--kong-plum-soft)]">
-                                UNDERSTAND KONG WHEY
+                                UNDERSTAND HYBRID WHEY
                             </span>
                         </div>
 
@@ -459,15 +459,15 @@ export function EditorialSections() {
                             <div className="absolute inset-x-0 bottom-0 h-[70%] bg-[linear-gradient(0deg,rgba(23,18,22,0.75),transparent)]" />
 
                             <img
-                                src="/products/Kong Whey Rich Chocolate 1KG Front.png"
-                                alt="Kong Whey Rich Chocolate"
+                                src="/products/Kong-Hybrid-Whey-Belgian-Chocolate-1KG-Front-View.png"
+                                alt="Kong Hybrid Whey Belgian Chocolate"
                                 loading="lazy"
                                 decoding="async"
                                 className="absolute left-1/2 top-1/2 h-[78%] w-auto max-w-[78%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_25px_35px_rgba(0,0,0,0.28)]"
                             />
 
                             <div className="absolute left-7 top-7">
-                                <p className="kong-eyebrow text-[#c4977e]">KONG WHEY</p>
+                                <p className="kong-eyebrow text-[#c4977e]">KONG HYBRID WHEY</p>
 
                                 <p className="mt-2 font-display text-2xl font-semibold text-white">
                                     KNOW YOUR PROTEIN.

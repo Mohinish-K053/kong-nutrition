@@ -17,7 +17,7 @@ const categoryIcons = {
 
 const categoryVisuals = {
   "sports-nutrition": {
-    image: "/products/Kong Whey Rich Chocolate 1KG Front.png",
+    image: "/products/Kong-Hybrid-Whey-Belgian-Chocolate-1KG-Front-View.png",
     label: "PERFORMANCE",
     statement: "TRAIN HARD.\nRECOVER SMART.",
     number: "01",

@@ -47,6 +47,34 @@ function selectPrimaryImage(
     return validImages[0]?.image_url?.trim() ?? null;
 }
 
+/**
+ * Catalogue rule:
+ *
+ * - Normal Whey products are removed.
+ * - Hybrid Whey products remain available.
+ *
+ * This is intentionally name-based for now so we do not
+ * accidentally remove the Hybrid Whey catalogue item.
+ */
+function isAllowedCatalogueProduct(product: {
+    name?: string | null;
+}) {
+    const name = String(product.name ?? "").trim().toLowerCase();
+
+    if (!name) {
+        return true;
+    }
+
+    const isWheyProduct = name.includes("whey");
+    const isHybridWhey = name.includes("hybrid whey");
+
+    if (isWheyProduct && !isHybridWhey) {
+        return false;
+    }
+
+    return true;
+}
+
 export async function getProducts(
     options: GetProductsOptions = {}
 ) {
@@ -142,6 +170,7 @@ export async function getProducts(
             const matchingIds = (
                 searchableProducts ?? []
             )
+                .filter(isAllowedCatalogueProduct)
                 .filter((product) => {
                     const name = String(
                         product.name ?? ""
@@ -257,19 +286,20 @@ export async function getProducts(
     /*
      * NORMALIZE PRODUCT IMAGE
      *
-     * Only valid, non-empty image URLs are considered.
      * Primary images are preferred, then sort_order.
      */
-    return (data ?? []).map((product) => {
-        const productImages =
-            product.product_images ?? [];
+    return (data ?? [])
+        .filter(isAllowedCatalogueProduct)
+        .map((product) => {
+            const productImages =
+                product.product_images ?? [];
 
-        const image =
-            selectPrimaryImage(productImages);
+            const image =
+                selectPrimaryImage(productImages);
 
-        return {
-            ...product,
-            image,
-        };
-    });
+            return {
+                ...product,
+                image,
+            };
+        });
 }

@@ -7,16 +7,17 @@ import { motion, useReducedMotion } from "framer-motion";
 
 const products = [
   {
-    name: "WHEY PROTEIN",
-    type: "DAILY PROTEIN",
-    image: "/products/Kong Whey  Malai Kulfi 1KG-Front-View.png",
-    href: "/shop/whey-protein",
+    name: "HYBRID WHEY",
+    type: "ADVANCED PROTEIN",
+    image:
+      "/products/Kong-Hybrid-Whey-Belgian-Chocolate-1KG-Front-View.png",
+    href: "/shop/kn-pm-006-kong-hybrid-whey",
     number: "01",
     size: "large",
     accent: "PROTEIN",
-    statement: "MAKE PROTEIN PART OF THE ROUTINE.",
+    statement: "A MORE COMPLETE PROTEIN ROUTINE.",
     description:
-      "A practical protein option for people building a consistent training and nutrition routine.",
+      "A versatile protein option for people building a consistent training and nutrition routine.",
     icon: Dumbbell,
   },
   {
@@ -36,7 +37,8 @@ const products = [
   {
     name: "AMINO",
     type: "TRAINING",
-    image: "/products/kingkong watermelon Amino 300G-Front-View.png",
+    image:
+      "/products/kingkong watermelon Amino 300G-Front-View.png",
     href: "/shop/amino",
     number: "03",
     size: "small",
@@ -49,7 +51,8 @@ const products = [
   {
     name: "RE-JET",
     type: "RECOVERY",
-    image: "/products/kingkong RE-JET 300G-Front-view.png",
+    image:
+      "/products/kingkong RE-JET 300G-Front-view.png",
     href: "/shop/re-jet",
     number: "04",
     size: "small",
