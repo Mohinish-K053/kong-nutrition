@@ -76,9 +76,13 @@ export function ProductGallery({
         return [];
     }, [variantImages, productImages]);
 
-    useEffect(() => {
+    const [previousVariantId, setPreviousVariantId] =
+        useState(selectedVariantId);
+
+    if (previousVariantId !== selectedVariantId) {
+        setPreviousVariantId(selectedVariantId);
         setSelectedIndex(0);
-    }, [selectedVariantId]);
+    }
 
     useEffect(() => {
         if (!isFullscreen) {
@@ -102,7 +106,7 @@ export function ProductGallery({
                 setSelectedIndex((current) =>
                     visibleImages.length > 0
                         ? (current - 1 + visibleImages.length) %
-                          visibleImages.length
+                        visibleImages.length
                         : 0,
                 );
             }
@@ -189,10 +193,9 @@ export function ProductGallery({
                                 src={selectedImage.image_url}
                                 alt={
                                     selectedImage.alt_text ??
-                                    `${productName}${
-                                        selectedVariant?.flavour
-                                            ? ` ${selectedVariant.flavour}`
-                                            : ""
+                                    `${productName}${selectedVariant?.flavour
+                                        ? ` ${selectedVariant.flavour}`
+                                        : ""
                                     }`
                                 }
                                 fill
@@ -321,15 +324,13 @@ export function ProductGallery({
                                     onClick={() =>
                                         setSelectedIndex(index)
                                     }
-                                    aria-label={`View product image ${
-                                        index + 1
-                                    }`}
+                                    aria-label={`View product image ${index + 1
+                                        }`}
                                     aria-pressed={isSelected}
-                                    className={`group relative aspect-square overflow-hidden rounded-[17px] border bg-[var(--kong-stone-light)] transition-[transform,border-color,box-shadow] duration-300 ${
-                                        isSelected
+                                    className={`group relative aspect-square overflow-hidden rounded-[17px] border bg-[var(--kong-stone-light)] transition-[transform,border-color,box-shadow] duration-300 ${isSelected
                                             ? "border-[var(--kong-plum)] shadow-[0_8px_24px_rgba(53,30,41,0.12)]"
                                             : "border-[var(--border-subtle)] hover:-translate-y-0.5 hover:border-[var(--kong-copper)]"
-                                    }`}
+                                        }`}
                                 >
                                     <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(255,255,255,0.9),transparent_58%)]" />
 
@@ -337,18 +338,16 @@ export function ProductGallery({
                                         src={image.image_url}
                                         alt={
                                             image.alt_text ??
-                                            `${productName} image ${
-                                                index + 1
+                                            `${productName} image ${index + 1
                                             }`
                                         }
                                         fill
                                         quality={80}
                                         sizes="120px"
-                                        className={`relative z-10 object-contain p-2.5 transition-transform duration-300 ${
-                                            isSelected
+                                        className={`relative z-10 object-contain p-2.5 transition-transform duration-300 ${isSelected
                                                 ? "scale-[1.03]"
                                                 : "group-hover:scale-[1.06]"
-                                        }`}
+                                            }`}
                                     />
 
                                     {isSelected ? (

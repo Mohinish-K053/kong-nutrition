@@ -1,49 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  /* ================================
-     KONG — LUXURY PERFORMANCE SYSTEM
-     Warm Porcelain / Soft Stone /
-     Deep Plum / Brushed Copper
-     ================================= */
+/* ============================================================
+   KONG NUTRITION
+   GLOBAL DESIGN SYSTEM
+   ============================================================
 
-  /* Core surfaces */
+   Theme philosophy
+
+   LIGHT
+   ─────────────────────────────────────────────────────────
+   Canvas       #F5F1EA
+   Surface      #FFFFFF
+   Soft         #EDE8E0
+   Primary      #292526
+   Secondary    #514A48
+   Muted        #7B726D
+   Accent       #A9785D
+
+   DARK
+   ─────────────────────────────────────────────────────────
+   Canvas       #070809
+   Surface      #101216
+   Soft         #15181D
+   Primary      #FFFFFF
+   Secondary    #D5D8DD
+   Muted        #A4A9B1
+   Accent       #F12643
+
+   IMPORTANT
+   ─────────────────────────────────────────────────────────
+   Text colors and surface colors are separate concepts.
+   Do not use one variable for both.
+   ============================================================ */
+
+
+/* ============================================================
+   01. LIGHT THEME
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Page */
   --background: #f5f1ea;
   --foreground: #292526;
 
+  /* Legacy Kong surfaces */
   --kong-porcelain: #f5f1ea;
   --kong-stone: #e3ddd4;
   --kong-stone-light: #ede8e0;
   --kong-stone-dark: #cfc6bb;
 
-  /* Brand depth */
+  /* Legacy brand variables
+     These remain text-oriented. */
   --kong-plum: #351e29;
   --kong-plum-soft: #5a3442;
   --kong-plum-deep: #28151e;
 
-  /* Luxury accent */
+  /* Brand accent */
   --kong-copper: #a9785d;
   --kong-copper-light: #c4977e;
   --kong-copper-dark: #80553f;
 
-  /* Typography */
+  /* Text hierarchy */
   --kong-ink: #292526;
   --kong-ink-soft: #514a48;
   --kong-muted: #7b726d;
 
-  /* Utility */
+  /* Pure white */
   --kong-white: #ffffff;
+
+  /* Semantic status */
   --kong-success: #496452;
   --kong-warning: #9a713e;
   --kong-error: #8b3f45;
 
   /* Borders */
   --border-subtle: rgba(53, 30, 41, 0.12);
-  --border-medium: rgba(53, 30, 41, 0.2);
+  --border-medium: rgba(53, 30, 41, 0.20);
+  --border-strong: rgba(53, 30, 41, 0.30);
+
+  /* Semantic surfaces */
+  --surface-page: #f5f1ea;
+  --surface-primary: #ffffff;
+  --surface-secondary: #ede8e0;
+  --surface-tertiary: #e3ddd4;
+  --surface-hover: #d9d1c7;
+  --surface-inverse: #351e29;
+  --surface-inverse-soft: #5a3442;
+
+  /* Semantic text */
+  --text-primary: #292526;
+  --text-secondary: #514a48;
+  --text-muted: #7b726d;
+  --text-soft: #918680;
+  --text-inverse: #ffffff;
+
+  /* Accent */
+  --accent: #a9785d;
+  --accent-hover: #80553f;
+  --accent-soft: rgba(169, 120, 93, 0.12);
+
+  /* Generic compatibility */
+  --surface: #f5f1ea;
+  --surface-soft: #ede8e0;
+  --surface-hover: #d9d1c7;
+  --border: rgba(53, 30, 41, 0.12);
 
   /* Shadows */
   --shadow-soft: 0 12px 40px rgba(41, 37, 38, 0.08);
   --shadow-medium: 0 20px 60px rgba(41, 37, 38, 0.12);
+  --shadow-heavy: 0 30px 90px rgba(41, 37, 38, 0.16);
 
   /* Radius */
   --radius-sm: 8px;
@@ -51,13 +118,14 @@
   --radius-lg: 22px;
   --radius-xl: 32px;
 
-    /* Typography */
+  /* Fonts */
   --font-display: var(--font-space-grotesk);
   --font-body: var(--font-manrope);
   --font-mono: var(--font-dm-mono);
 
-  --text-xs: 0.72rem;
-  --text-sm: 0.82rem;
+  /* Type scale */
+  --text-xs: 0.78rem;
+  --text-sm: 0.9rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.35rem;
@@ -68,35 +136,143 @@
   --text-6xl: 6rem;
 }
 
-* {
+
+/* ============================================================
+   02. DARK THEME
+   ============================================================ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Page */
+  --background: #070809;
+  --foreground: #ffffff;
+
+  /* Legacy Kong surfaces */
+  --kong-porcelain: #0b0d10;
+  --kong-stone: #171a1f;
+  --kong-stone-light: #111419;
+  --kong-stone-dark: #292e35;
+
+  /* IMPORTANT:
+     These are text values, not surface values. */
+  --kong-plum: #ffffff;
+  --kong-plum-soft: #e2e5e9;
+  --kong-plum-deep: #ffffff;
+
+  /* Brand accent */
+  --kong-copper: #f12643;
+  --kong-copper-light: #ff526c;
+  --kong-copper-dark: #ed1f3b;
+
+  /* Text hierarchy */
+  --kong-ink: #ffffff;
+  --kong-ink-soft: #d5d8dd;
+  --kong-muted: #a4a9b1;
+
+  /* Pure white */
+  --kong-white: #ffffff;
+
+  /* Semantic status */
+  --kong-success: #72d39a;
+  --kong-warning: #f1bb55;
+  --kong-error: #ff5368;
+
+  /* Borders */
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  /* Semantic surfaces */
+  --surface-page: #070809;
+  --surface-primary: #101216;
+  --surface-secondary: #15181d;
+  --surface-tertiary: #1c2026;
+  --surface-hover: #22272e;
+  --surface-inverse: #171a1f;
+  --surface-inverse-soft: #292e35;
+
+  /* Semantic text */
+  --text-primary: #ffffff;
+  --text-secondary: #d5d8dd;
+  --text-muted: #a4a9b1;
+  --text-soft: #858b94;
+  --text-inverse: #ffffff;
+
+  /* Accent */
+  --accent: #f12643;
+  --accent-hover: #ff3d59;
+  --accent-soft: rgba(241, 38, 67, 0.13);
+
+  /* Generic compatibility */
+  --surface: #070809;
+  --surface-soft: #111419;
+  --surface-hover: #22272e;
+  --border: rgba(255, 255, 255, 0.085);
+
+  /* Shadows */
+  --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 20px 60px rgba(0, 0, 0, 0.46);
+  --shadow-heavy: 0 30px 90px rgba(0, 0, 0, 0.62);
+}
+
+
+/* ============================================================
+   03. RESET
+   ============================================================ */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 html {
+  min-height: 100%;
   background: var(--background);
   scroll-behavior: smooth;
 }
 
+html,
 body {
-  margin: 0;
+  width: 100%;
+}
+
+body {
   min-height: 100vh;
-  background:
-    radial-gradient(
-      circle at 85% 5%,
-      rgba(169, 120, 93, 0.08),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 10% 35%,
-      rgba(53, 30, 41, 0.04),
-      transparent 32%
-    ),
-    var(--background);
-  color: var(--foreground);
+  margin: 0;
+  overflow-x: hidden;
+
+  background: var(--background);
+  color: var(--text-primary);
+
   font-family: var(--font-body), sans-serif;
+
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
   text-rendering: optimizeLegibility;
 }
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(
+      circle at 82% -10%,
+      rgba(241, 38, 67, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 12% 70%,
+      rgba(255, 255, 255, 0.018),
+      transparent 28%
+    ),
+    #070809;
+}
+
+
+/* ============================================================
+   04. TYPOGRAPHY
+   ============================================================ */
 
 h1,
 h2,
@@ -105,13 +281,25 @@ h4,
 h5,
 h6 {
   margin: 0;
+
   font-family: var(--font-display), sans-serif;
   font-weight: 600;
+  line-height: 1.05;
+
   letter-spacing: -0.035em;
 }
 
 p {
   margin: 0;
+}
+
+strong,
+b {
+  font-weight: 700;
+}
+
+small {
+  font-size: 0.875em;
 }
 
 .font-display {
@@ -128,11 +316,45 @@ p {
 
 .text-eyebrow {
   font-family: var(--font-mono), monospace;
-  font-size: var(--text-xs);
+  font-size: 0.78rem;
   font-weight: 500;
+  line-height: 1.4;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
+
+.kong-display {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+
+.kong-eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.kong-price {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.kong-technical {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+
+
+/* ============================================================
+   05. ELEMENTS
+   ============================================================ */
 
 button,
 input,
@@ -145,48 +367,773 @@ button {
   cursor: pointer;
 }
 
-a {
+button:disabled {
+  cursor: not-allowed;
+}
+
+a:not([class*="text-"]) {
   color: inherit;
   text-decoration: none;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
 }
 
 img {
   max-width: 100%;
 }
 
+::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
 ::selection {
-  background: var(--kong-plum);
-  color: var(--kong-porcelain);
+  background: var(--accent);
+  color: #ffffff;
 }
 
-.kong-display {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.045em;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
-.kong-eyebrow {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.7rem;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  line-height: 1.4;
-  text-transform: uppercase;
+
+/* ============================================================
+   06. SEMANTIC TEXT HELPERS
+   ============================================================ */
+
+.text-kong-primary {
+  color: var(--text-primary) !important;
 }
 
-.kong-price {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+.text-kong-secondary {
+  color: var(--text-secondary) !important;
 }
 
-.kong-technical {
-  font-family: var(--font-mono), monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+.text-kong-muted {
+  color: var(--text-muted) !important;
 }
+
+.text-kong-soft {
+  color: var(--text-soft) !important;
+}
+
+.text-kong-inverse {
+  color: var(--text-inverse) !important;
+}
+
+.bg-kong-page {
+  background-color: var(--surface-page) !important;
+}
+
+.bg-kong-surface {
+  background-color: var(--surface-primary) !important;
+}
+
+.bg-kong-soft {
+  background-color: var(--surface-secondary) !important;
+}
+
+.bg-kong-inverse {
+  background-color: var(--surface-inverse) !important;
+}
+
+.border-kong {
+  border-color: var(--border) !important;
+}
+
+
+/* ============================================================
+   07. LEGACY KONG TEXT VARIABLES
+   ============================================================
+
+   Existing components use these classes extensively.
+   We keep them compatible while making the meaning consistent.
+   ============================================================ */
+
+[class*="text-[var(--kong-plum)]"],
+[class*="text-[var(--kong-ink)]"] {
+  color: var(--text-primary);
+}
+
+/* On inverse panels, keep legacy text tokens legible in both themes. */
+[class*="bg-[var(--kong-plum)]"] [class*="text-[var(--kong-plum)]"],
+[class*="bg-[var(--kong-plum)]"] [class*="text-[var(--kong-ink)]"],
+[class*="bg-[var(--kong-plum-soft)]"] [class*="text-[var(--kong-plum)]"],
+[class*="bg-[var(--kong-plum-soft)]"] [class*="text-[var(--kong-ink)]"],
+[class*="bg-[var(--kong-plum-deep)]"] [class*="text-[var(--kong-plum)]"],
+[class*="bg-[var(--kong-plum-deep)]"] [class*="text-[var(--kong-ink)]"] {
+  color: var(--text-inverse) !important;
+}
+
+/* Text paired with the legacy porcelain surface token is inverse text. */
+[class*="text-[var(--kong-porcelain)]"] {
+  color: var(--text-inverse) !important;
+}
+
+[class*="text-[var(--kong-plum-soft)]"],
+[class*="text-[var(--kong-ink-soft)]"] {
+  color: var(--text-secondary);
+}
+
+[class*="text-[var(--kong-muted)]"] {
+  color: var(--text-muted);
+}
+
+[class*="text-[var(--text-primary)]"] {
+  color: var(--text-primary);
+}
+
+[class*="text-[var(--text-secondary)]"] {
+  color: var(--text-secondary);
+}
+
+[class*="text-[var(--text-muted)]"] {
+  color: var(--text-muted);
+}
+
+
+/* ============================================================
+   08. LEGACY KONG SURFACES
+   ============================================================
+
+   The old project uses --kong-plum for both text and buttons.
+   We deliberately resolve BACKGROUND usage separately here.
+   ============================================================ */
+
+[class*="bg-[var(--kong-porcelain)]"] {
+  background-color: var(--surface-page);
+}
+
+[class*="bg-[var(--kong-stone)]"] {
+  background-color: var(--surface-tertiary);
+}
+
+[class*="bg-[var(--kong-stone-light)]"] {
+  background-color: var(--surface-secondary);
+}
+
+[class*="bg-[var(--kong-stone-dark)]"] {
+  background-color: var(--surface-hover);
+}
+
+
+/* Dark/inverse Kong surface */
+
+[class*="bg-[var(--kong-plum)]"] {
+  background-color: var(--surface-inverse);
+}
+
+[class*="bg-[var(--kong-plum-soft)]"] {
+  background-color: var(--surface-inverse-soft);
+}
+
+[class*="bg-[var(--kong-plum-deep)]"] {
+  background-color: #0b0c0e;
+}
+
+
+/* ============================================================
+   09. KONG RED
+   ============================================================ */
+
+[class*="text-[var(--kong-copper)]"],
+[class*="text-[var(--kong-copper-light)]"],
+[class*="text-[var(--kong-copper-dark)]"] {
+  color: var(--accent) !important;
+}
+
+[class*="bg-[var(--kong-copper)]"] {
+  background-color: var(--accent) !important;
+}
+
+[class*="border-[var(--kong-copper)]"] {
+  border-color: var(--accent) !important;
+}
+
+
+/* ============================================================
+   10. BORDERS
+   ============================================================ */
+
+[class*="border-[var(--border-subtle)]"] {
+  border-color: var(--border-subtle) !important;
+}
+
+[class*="border-[var(--border-medium)]"] {
+  border-color: var(--border-medium) !important;
+}
+
+[class*="border-[var(--border-strong)]"] {
+  border-color: var(--border-strong) !important;
+}
+
+
+/* ============================================================
+   11. WHITE SURFACE COMPATIBILITY
+   ============================================================
+
+   Existing cards frequently use bg-white / bg-white/x.
+   In dark mode these become graphite automatically.
+
+   We intentionally DO NOT change text-white.
+   ============================================================ */
+
+html[data-theme="dark"] [class~="bg-white"] {
+  background-color: var(--surface-primary) !important;
+}
+
+html[data-theme="dark"] [class*="bg-white/"] {
+  background-color: rgba(16, 18, 22, 0.88) !important;
+}
+
+
+/* Light mode keeps real white cards */
+
+html:not([data-theme="dark"]) [class~="bg-white"] {
+  background-color: #ffffff !important;
+}
+
+html:not([data-theme="dark"]) [class*="bg-white/"] {
+  background-color: rgba(255, 255, 255, 0.74) !important;
+}
+
+/* Normalize the homepage's remaining fixed light surfaces in dark mode. */
+html[data-theme="dark"] section[class*="bg-[#f3f3f1]"],
+html[data-theme="dark"] section[class*="bg-[#e7e7e4]"],
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"],
+html[data-theme="dark"] section[class*="bg-[var(--kong-porcelain)]"] {
+  background-color: var(--surface-secondary) !important;
+}
+
+html[data-theme="dark"] section[class*="bg-[#f3f3f1]"] [class*="text-[#08090b]"],
+html[data-theme="dark"] section[class*="bg-[#f3f3f1]"] [class*="text-[#090a0c]"],
+html[data-theme="dark"] section[class*="bg-[#e7e7e4]"] [class*="text-[#08090b]"],
+html[data-theme="dark"] section[class*="bg-[#e7e7e4]"] [class*="text-[#090a0c]"],
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"] [class*="text-[#08090b]"],
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"] [class*="text-[#090a0c]"],
+html[data-theme="dark"] section[class*="bg-[var(--kong-porcelain)]"] [class*="text-[#08090b]"],
+html[data-theme="dark"] section[class*="bg-[var(--kong-porcelain)]"] [class*="text-[#090a0c]"] {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] section[class*="bg-[#f3f3f1]"] [class*="text-[#3a3e46]"],
+html[data-theme="dark"] section[class*="bg-[#e7e7e4]"] [class*="text-[#3a3e46]"],
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"] [class*="text-[#3a3e46]"],
+html[data-theme="dark"] section[class*="bg-[var(--kong-porcelain)]"] [class*="text-[#3a3e46]"],
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"] [class*="text-black/"] {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] section[class*="bg-[#f5f5f3]"] [class*="border-black/"] {
+  border-color: var(--border-subtle) !important;
+}
+
+
+/* ============================================================
+   12. COMMON OLD TAILWIND TEXT COLORS
+   ============================================================
+
+   Some older components may still use text-black/text-gray-*.
+   These are safely normalized.
+
+   text-white is deliberately NOT touched.
+   ============================================================ */
+
+html[data-theme="dark"] [class~="text-black"],
+html[data-theme="dark"] [class~="text-gray-950"],
+html[data-theme="dark"] [class~="text-gray-900"],
+html[data-theme="dark"] [class~="text-gray-800"] {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] [class~="text-gray-700"] {
+  color: #e0e3e7 !important;
+}
+
+html[data-theme="dark"] [class~="text-gray-600"] {
+  color: #c5c9cf !important;
+}
+
+html[data-theme="dark"] [class~="text-gray-500"] {
+  color: #a4a9b1 !important;
+}
+
+html[data-theme="dark"] [class~="text-gray-400"] {
+  color: #858b94 !important;
+}
+
+
+/* Light theme */
+
+html:not([data-theme="dark"]) [class~="text-black"],
+html:not([data-theme="dark"]) [class~="text-gray-950"],
+html:not([data-theme="dark"]) [class~="text-gray-900"],
+html:not([data-theme="dark"]) [class~="text-gray-800"] {
+  color: #292526 !important;
+}
+
+html:not([data-theme="dark"]) [class~="text-gray-700"] {
+  color: #3d3433 !important;
+}
+
+html:not([data-theme="dark"]) [class~="text-gray-600"] {
+  color: #514a48 !important;
+}
+
+html:not([data-theme="dark"]) [class~="text-gray-500"] {
+  color: #7b726d !important;
+}
+
+html:not([data-theme="dark"]) [class~="text-gray-400"] {
+  color: #918680 !important;
+}
+
+/* Match the deployed site's warm light surfaces and copper brand accents. */
+html:not([data-theme="dark"]) section[class*="bg-[#f3f3f1]"] {
+  background-color: var(--surface-page) !important;
+}
+
+html:not([data-theme="dark"]) section[class*="bg-[#e7e7e4]"] {
+  background-color: var(--surface-tertiary) !important;
+}
+
+html:not([data-theme="dark"]) section[class*="bg-[#f5f5f3]"] {
+  background-color: var(--surface-secondary) !important;
+}
+
+html:not([data-theme="dark"]) [class~="text-[#ef233c]"],
+html:not([data-theme="dark"]) [class~="text-[#c51632]"] {
+  color: var(--accent) !important;
+}
+
+html:not([data-theme="dark"]) [class~="bg-[#ef233c]"],
+html:not([data-theme="dark"]) [class~="bg-[#c51632]"] {
+  background-color: var(--accent) !important;
+}
+
+html:not([data-theme="dark"]) [class~="border-[#ef233c]"],
+html:not([data-theme="dark"]) [class~="border-[#c51632]"] {
+  border-color: var(--accent) !important;
+}
+
+html:not([data-theme="dark"]) [class*="hover:bg-[#ff3049]"]:hover {
+  background-color: var(--accent-hover) !important;
+}
+
+
+/* ============================================================
+   13. INPUTS / FORMS
+   ============================================================ */
+
+input,
+textarea,
+select {
+  color: var(--text-primary);
+  background-color: var(--surface-primary);
+  border-color: var(--border-subtle);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color: #ffffff;
+  background-color: #101216;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #858b94;
+}
+
+html[data-theme="dark"] input:focus,
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] select:focus {
+  border-color: var(--accent);
+}
+
+
+/* ============================================================
+   14. FORM AUTOFILL
+   ============================================================ */
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--surface-primary) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+
+/* ============================================================
+   15. HEADER
+   ============================================================ */
+
+header {
+  border-color: var(--border-subtle) !important;
+
+  background: rgba(244, 243, 239, 0.92) !important;
+
+  backdrop-filter: blur(20px) saturate(120%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] header {
+  background: rgba(7, 8, 9, 0.9) !important;
+}
+
+
+/* ============================================================
+   16. HEADER LINKS
+   ============================================================ */
+
+header a:not([class*="text-"]),
+header button:not([class*="text-"]) {
+  color: inherit;
+}
+
+
+/* ============================================================
+   17. HERO
+
+   The hero is intentionally black/red/white in BOTH themes.
+   Do not theme-recolor its white text.
+   ============================================================ */
 
 .kong-hero-explore {
-  color: #f5f1ea !important;
-  -webkit-text-fill-color: #f5f1ea !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+
+/* ============================================================
+   18. HOMEPAGE
+
+   Keep editorial sections controlled by their own surfaces.
+   ============================================================ */
+
+.home-page {
+  color: var(--text-primary);
+  background-color: var(--surface-page);
+}
+
+
+/* ============================================================
+   19. DARK HOMEPAGE EDITORIAL SECTIONS
+   ============================================================ */
+
+
+/* ============================================================
+   20. DARK EDITORIAL SURFACES
+   ============================================================ */
+
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum)]"],
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-soft)]"],
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-deep)]"],
+html[data-theme="dark"]
+  section[class*="bg-black"] {
+  color: #ffffff;
+}
+
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum)]"]
+  h1,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum)]"]
+  h2,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum)]"]
+  h3,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-soft)]"]
+  h1,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-soft)]"]
+  h2,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-soft)]"]
+  h3,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-deep)]"]
+  h1,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-deep)]"]
+  h2,
+html[data-theme="dark"]
+  section[class*="bg-[var(--kong-plum-deep)]"]
+  h3,
+html[data-theme="dark"]
+  section[class*="bg-black"]
+  h1,
+html[data-theme="dark"]
+  section[class*="bg-black"]
+  h2,
+html[data-theme="dark"]
+  section[class*="bg-black"]
+  h3 {
+  color: #ffffff !important;
+}
+
+
+/* ============================================================
+   21. DARK CARDS
+   ============================================================ */
+
+html[data-theme="dark"]
+  .home-page
+  [class*="bg-[var(--kong-porcelain)]"] {
+  background-color: #101216 !important;
+}
+
+html[data-theme="dark"]
+  .home-page
+  [class*="bg-white"] {
+  background-color: #101216 !important;
+}
+
+
+/* ============================================================
+   22. TABLES
+   ============================================================ */
+
+table {
+  color: var(--text-primary);
+}
+
+th {
+  color: var(--text-primary);
+}
+
+td {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] table {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] th {
+  color: #ffffff;
+}
+
+html[data-theme="dark"] td {
+  color: #d5d8dd;
+}
+
+
+/* ============================================================
+   23. DIVIDERS
+   ============================================================ */
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+
+/* ============================================================
+   24. SCROLLBAR
+   ============================================================ */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kong-stone-dark) transparent;
+}
+
+html[data-theme="dark"] * {
+  scrollbar-color: #343941 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--kong-stone-dark);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #343941;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: #555c66;
+}
+
+
+/* ============================================================
+   25. THEME TOGGLE
+   ============================================================ */
+
+.theme-toggle-sun {
+  opacity: 0;
+  transform: scale(0.75) rotate(-15deg);
+}
+
+.theme-toggle-moon {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+html[data-theme="dark"] .theme-toggle-sun {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+html[data-theme="dark"] .theme-toggle-moon {
+  opacity: 0;
+  transform: scale(0.75) rotate(15deg);
+}
+
+html[data-theme="dark"] .theme-toggle {
+  background: #101216 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .theme-toggle:hover {
+  background: #1b1f25 !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+}
+
+
+/* ============================================================
+   26. STATUS COLORS
+   ============================================================ */
+
+.text-success {
+  color: var(--kong-success);
+}
+
+.text-warning {
+  color: var(--kong-warning);
+}
+
+.text-error {
+  color: var(--kong-error);
+}
+
+
+/* ============================================================
+   27. LINKS / INTERACTION
+   ============================================================ */
+
+a,
+button,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+
+/* ============================================================
+   28. ACCESSIBILITY
+   ============================================================ */
+
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+button:disabled {
+  opacity: 0.58;
+}
+
+
+/* ============================================================
+   29. RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1023px) {
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.04em;
+  }
+}
+
+@media (max-width: 767px) {
+  body {
+    font-size: 0.95rem;
+  }
+
+  .kong-eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+  }
+
+  .kong-technical {
+    font-size: 0.74rem;
+  }
+}
+
+
+/* ============================================================
+   30. REDUCED MOTION
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

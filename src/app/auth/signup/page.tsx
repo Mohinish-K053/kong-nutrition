@@ -36,11 +36,6 @@ function SignupForm() {
   const [successMessage, setSuccessMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    if (whatsappSameAsPhone) {
-      setWhatsappPhone(phone);
-    }
-  }, [phone, whatsappSameAsPhone]);
 
   function cleanPhone(value: string) {
     return value.replace(/\D/g, "").slice(0, 10);
@@ -370,7 +365,7 @@ function SignupForm() {
                     autoComplete="tel"
                     maxLength={10}
                     disabled={whatsappSameAsPhone}
-                    value={whatsappPhone}
+                    value={whatsappSameAsPhone ? phone : whatsappPhone}
                     onChange={(event) =>
                       setWhatsappPhone(cleanPhone(event.target.value))
                     }

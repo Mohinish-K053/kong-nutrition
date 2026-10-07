@@ -52,14 +52,13 @@ function selectPrimaryImage(
  *
  * - Normal Whey products are removed.
  * - Hybrid Whey products remain available.
- *
- * This is intentionally name-based for now so we do not
- * accidentally remove the Hybrid Whey catalogue item.
  */
 function isAllowedCatalogueProduct(product: {
     name?: string | null;
 }) {
-    const name = String(product.name ?? "").trim().toLowerCase();
+    const name = String(product.name ?? "")
+        .trim()
+        .toLowerCase();
 
     if (!name) {
         return true;
@@ -90,14 +89,30 @@ export async function getProducts(
             brand_display_name,
             mrp,
             sale_price,
+            is_bestseller,
+            is_new_launch,
             catalog_status,
             is_published,
             category_id,
             goal_tags,
+
             categories (
                 name,
                 slug
             ),
+
+            product_variants (
+                id,
+                sku,
+                flavour,
+                size_weight,
+                servings,
+                mrp,
+                sale_price,
+                stock_qty,
+                is_default
+            ),
+
             product_images (
                 id,
                 image_url,
@@ -284,9 +299,18 @@ export async function getProducts(
     }
 
     /*
-     * NORMALIZE PRODUCT IMAGE
+     * NORMALIZE PRODUCT DATA
      *
-     * Primary images are preferred, then sort_order.
+     * Primary images are preferred.
+     *
+     * Inventory rules:
+     *
+     * - stock_qty > 0 = available
+     * - stock_qty = 0 = out of stock
+     * - stock_qty = null = inventory unconfirmed
+     * - no variants = inventory unconfirmed
+     *
+     * Missing inventory is NEVER treated as available.
      */
     return (data ?? [])
         .filter(isAllowedCatalogueProduct)
@@ -297,9 +321,137 @@ export async function getProducts(
             const image =
                 selectPrimaryImage(productImages);
 
+            const variants = [
+                ...(product.product_variants ?? []),
+            ].sort((a, b) => {
+                if (
+                    Boolean(a.is_default) !==
+                    Boolean(b.is_default)
+                ) {
+                    return a.is_default ? -1 : 1;
+                }
+
+                return String(
+                    a.size_weight ?? ""
+                ).localeCompare(
+                    String(
+                        b.size_weight ?? ""
+                    )
+                );
+            });
+
+            /*
+             * Only positive stock is available.
+             *
+             * NULL is deliberately NOT treated as available.
+             */
+            const availableVariants =
+                variants.filter(
+                    (variant) =>
+                        typeof variant.stock_qty ===
+                            "number" &&
+                        variant.stock_qty > 0
+                );
+
+            /*
+             * Inventory is considered configured only when
+             * at least one variant exists and has an explicit
+             * numeric stock quantity.
+             */
+            const hasConfiguredInventory =
+                variants.length > 0 &&
+                variants.some(
+                    (variant) =>
+                        typeof variant.stock_qty ===
+                        "number"
+                );
+
+            const hasAvailableVariant =
+                availableVariants.length > 0;
+
+            const hasVariants =
+                variants.length > 0;
+
+            const defaultVariant =
+                variants.find(
+                    (variant) =>
+                        variant.is_default
+                ) ??
+                variants[0] ??
+                null;
+
+            const lowestVariantPrice = variants
+                .map(
+                    (variant) =>
+                        variant.sale_price ??
+                        variant.mrp
+                )
+                .filter(
+                    (price): price is number =>
+                        typeof price === "number" &&
+                        Number.isFinite(price)
+                )
+                .sort(
+                    (a, b) => a - b
+                )[0];
+
+            const lowestVariantMrp = variants
+                .map(
+                    (variant) => variant.mrp
+                )
+                .filter(
+                    (price): price is number =>
+                        typeof price === "number" &&
+                        Number.isFinite(price)
+                )
+                .sort(
+                    (a, b) => a - b
+                )[0];
+
+            const price =
+                lowestVariantPrice ??
+                product.sale_price ??
+                product.mrp ??
+                null;
+
+            const mrp =
+                lowestVariantMrp ??
+                product.mrp ??
+                null;
+
+            const discountPercentage =
+                mrp !== null &&
+                price !== null &&
+                mrp > price
+                    ? Math.round(
+                          ((mrp - price) /
+                              mrp) *
+                              100
+                      )
+                    : 0;
+
             return {
                 ...product,
+
                 image,
+
+                variants,
+
+                defaultVariant,
+
+                availableVariants,
+
+                hasVariants,
+
+                hasConfiguredInventory,
+
+                hasAvailableVariant,
+
+                price,
+
+                mrp,
+
+                discountPercentage,
             };
         });
 }

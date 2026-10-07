@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import {
   DM_Mono,
   Manrope,
@@ -6,7 +7,6 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
-import { Header } from "@/components/layout/header";
 
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
@@ -92,6 +92,22 @@ export const metadata: Metadata = {
   },
 };
 
+const themeScript = `
+(function () {
+  try {
+    var saved = localStorage.getItem("kong-theme");
+    var theme =
+      saved === "dark" || saved === "light"
+        ? saved
+        : "light";
+
+    document.documentElement.dataset.theme = theme;
+  } catch (error) {
+    document.documentElement.dataset.theme = "light";
+  }
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -101,11 +117,15 @@ export default function RootLayout({
     <html
       lang="en-IN"
       className={`${spaceGrotesk.variable} ${manrope.variable} ${dmMono.variable}`}
+      suppressHydrationWarning
     >
-      <body>
-        <Header />
-        {children}
-      </body>
+      <head>
+        <Script id="kong-theme-init" strategy="beforeInteractive">
+          {themeScript}
+        </Script>
+      </head>
+
+      <body>{children}</body>
     </html>
   );
 }

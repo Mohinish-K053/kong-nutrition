@@ -4,7 +4,6 @@ import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 
 import { WishlistButton } from "@/components/products/wishlist-button";
-import { AddToCartButton } from "@/components/products/add-to-cart-button";
 import { ProductPurchasePanel } from "@/components/products/product-purchase-panel";
 import type { ProductVariant } from "@/components/products/variant-selector";
 
@@ -20,6 +19,7 @@ interface ProductImage {
 interface ProductDetailInteractiveProps {
     productId: string;
     productName: string;
+    shortDescription: string | null;
     slug: string;
     brandDisplayName: string | null;
     categoryName: string | null;
@@ -46,6 +46,7 @@ function formatPrice(price: number | null) {
 export function ProductDetailInteractive({
     productId,
     productName,
+    shortDescription,
     slug,
     brandDisplayName,
     categoryName,
@@ -66,11 +67,13 @@ export function ProductDetailInteractive({
         null;
 
     const [selectedVariantId, setSelectedVariantId] =
-        useState<string | null>(defaultVariant?.id ?? null);
+        useState<string | null>(
+            defaultVariant?.id ?? null
+        );
 
     const selectedVariant =
         variants.find(
-            (variant) => variant.id === selectedVariantId,
+            (variant) => variant.id === selectedVariantId
         ) ?? null;
 
     const selectedPrice =
@@ -86,6 +89,15 @@ export function ProductDetailInteractive({
         selectedPrice !== null &&
         selectedMrp !== null &&
         selectedPrice < selectedMrp;
+
+    const selectedVariantAvailable =
+        selectedVariant !== null &&
+        typeof selectedVariant.stock_qty === "number" &&
+        selectedVariant.stock_qty > 0;
+
+    const hasConfiguredInventory =
+        selectedVariant?.stock_qty !== null &&
+        selectedVariant?.stock_qty !== undefined;
 
     return (
         <div className="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(420px,0.92fr)] lg:gap-14 xl:gap-20">
@@ -128,7 +140,7 @@ export function ProductDetailInteractive({
                     )}
 
                     {isLimitedEdition && (
-                        <span className="kong-eyebrow rounded-full border border-[var(--kong-plum)]/15 bg-white/60 text-[var(--kong-plum)] px-3 py-2">
+                        <span className="kong-eyebrow rounded-full border border-[var(--kong-plum)]/15 bg-white/60 px-3 py-2 text-[var(--kong-plum)]">
                             Limited
                         </span>
                     )}
@@ -139,6 +151,12 @@ export function ProductDetailInteractive({
                     <h1 className="kong-display max-w-3xl text-4xl leading-[0.98] text-[var(--kong-plum)] sm:text-5xl lg:text-6xl xl:text-7xl">
                         {productName}
                     </h1>
+
+                    {shortDescription && (
+                        <p className="mt-5 max-w-2xl text-base leading-7 text-[var(--kong-ink-soft)] sm:text-lg">
+                            {shortDescription}
+                        </p>
+                    )}
 
                     {brandDisplayName && (
                         <p className="mt-5 font-mono text-[0.68rem] font-medium uppercase tracking-[0.2em] text-[var(--kong-muted)]">
@@ -167,7 +185,8 @@ export function ProductDetailInteractive({
                                 {formatPrice(selectedPrice)}
                             </span>
 
-                            {hasDiscount && selectedMrp !== null ? (
+                            {hasDiscount &&
+                                selectedMrp !== null ? (
                                 <span className="text-base text-[var(--kong-muted)] line-through">
                                     {formatPrice(selectedMrp)}
                                 </span>
@@ -192,30 +211,51 @@ export function ProductDetailInteractive({
                     />
                 </div>
 
-                {/* No-variant product action */}
-                {variants.length === 0 &&
-                    selectedPrice !== null && (
-                        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                            <AddToCartButton
-                                productId={productId}
-                                name={productName}
-                                slug={slug}
-                                price={selectedPrice}
-                                image={images[0]?.image_url}
-                            />
+                {/* Product availability */}
+                <div className="mt-6 rounded-[18px] border border-[var(--border-subtle)] bg-white/55 px-5 py-4">
+                    <div className="flex items-center justify-between gap-4">
+                        <div>
+                            <p className="kong-eyebrow text-[var(--kong-muted)]">
+                                Availability
+                            </p>
 
-                            <button
-                                type="button"
-                                className="inline-flex min-h-12 items-center justify-center rounded-full border border-[var(--border-medium)] bg-white/40 px-6 text-sm font-semibold text-[var(--kong-plum)] transition-colors hover:border-[var(--kong-copper)] hover:bg-white"
-                            >
-                                <ShieldCheck
-                                    className="mr-2"
-                                    size={17}
-                                />
-                                Authenticity
-                            </button>
+                            <p className="mt-1 text-sm font-semibold text-[var(--kong-ink-soft)]">
+                                {selectedVariant
+                                    ? selectedVariantAvailable
+                                        ? "Available to order"
+                                        : "Currently out of stock"
+                                    : "Select a format"}
+                            </p>
                         </div>
-                    )}
+
+                        {selectedVariant && (
+                            <span
+                                className={`rounded-full px-3 py-1.5 font-mono text-[0.58rem] font-semibold tracking-[0.08em] ${selectedVariantAvailable
+                                    ? "bg-[var(--kong-success)]/10 text-[var(--kong-success)]"
+                                    : "bg-[var(--kong-error)]/10 text-[var(--kong-error)]"
+                                    }`}
+                            >
+                                {hasConfiguredInventory
+                                    ? selectedVariantAvailable
+                                        ? "IN STOCK"
+                                        : "OUT OF STOCK"
+                                    : "UNCONFIRMED"}
+                            </span>
+                        )}
+                    </div>
+                </div>
+
+                {/* No-variant product action */}
+                {variants.length === 0 && (
+                    <div className="mt-6 rounded-[18px] border border-[var(--border-subtle)] bg-white/55 px-5 py-4">
+                        <p className="text-sm font-semibold text-[var(--kong-ink-soft)]">
+                            Availability is not confirmed for this product.
+                        </p>
+                        <p className="mt-1 text-sm text-[var(--kong-muted)]">
+                            This product cannot be added to your cart until inventory is configured.
+                        </p>
+                    </div>
+                )}
 
                 {/* Product facts */}
                 <div className="mt-8 grid grid-cols-2 gap-3">
@@ -231,11 +271,19 @@ export function ProductDetailInteractive({
 
                     <div className="rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-white/55 p-4">
                         <p className="kong-eyebrow text-[var(--kong-muted)]">
-                            Availability
+                            Product format
                         </p>
 
                         <p className="mt-2 text-sm font-semibold leading-5 text-[var(--kong-ink-soft)]">
-                            Inventory tracking not configured
+                            {selectedVariant
+                                ? [
+                                    selectedVariant.flavour,
+                                    selectedVariant.size_weight,
+                                ]
+                                    .filter(Boolean)
+                                    .join(" · ") ||
+                                "Standard"
+                                : "Select a format"}
                         </p>
                     </div>
                 </div>

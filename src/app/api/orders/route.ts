@@ -281,6 +281,20 @@ export async function POST(request: Request) {
                         `Selected variant does not belong to ${product.name}.`
                     );
                 }
+                if (
+                    typeof variant.stock_qty !== "number" ||
+                    variant.stock_qty <= 0
+                ) {
+                    throw new Error(
+                        `${product.name} is currently unavailable because stock is zero or unconfirmed.`
+                    );
+                }
+
+                if (item.quantity > variant.stock_qty) {
+                    throw new Error(
+                        `Only ${variant.stock_qty} unit(s) of ${product.name} are currently available.`
+                    );
+                }
 
                 unitPrice = Number(
                     variant.sale_price ?? variant.mrp
@@ -301,22 +315,9 @@ export async function POST(request: Request) {
                     .filter(Boolean)
                     .join(" — ");
             } else {
-                const productPrice =
-                    product.sale_price ?? product.mrp;
-
-                if (productPrice === null) {
-                    throw new Error(
-                        `Product ${product.name} does not have a valid price.`
-                    );
-                }
-
-                unitPrice = Number(productPrice);
-
-                if (!Number.isFinite(unitPrice)) {
-                    throw new Error(
-                        `Product ${product.name} does not have a valid price.`
-                    );
-                }
+                throw new Error(
+                    `${product.name} cannot be ordered because it has no verified inventory variant.`
+                );
             }
 
             return {

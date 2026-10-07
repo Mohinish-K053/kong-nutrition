@@ -38,24 +38,30 @@ export function ShopFilters({
     const currentMaxPrice =
         searchParams.get("maxPrice") ?? "";
 
-    const [category, setCategory] =
-        useState(currentCategory);
+    const [category, setCategory] = useState(currentCategory);
+const [minPrice, setMinPrice] = useState(currentMinPrice);
+const [maxPrice, setMaxPrice] = useState(currentMaxPrice);
 
-    const [minPrice, setMinPrice] =
-        useState(currentMinPrice);
+const [previousFilterParams, setPreviousFilterParams] = useState({
+  category: currentCategory,
+  minPrice: currentMinPrice,
+  maxPrice: currentMaxPrice,
+});
 
-    const [maxPrice, setMaxPrice] =
-        useState(currentMaxPrice);
-
-    useEffect(() => {
-        setCategory(currentCategory);
-        setMinPrice(currentMinPrice);
-        setMaxPrice(currentMaxPrice);
-    }, [
-        currentCategory,
-        currentMinPrice,
-        currentMaxPrice,
-    ]);
+if (
+  previousFilterParams.category !== currentCategory ||
+  previousFilterParams.minPrice !== currentMinPrice ||
+  previousFilterParams.maxPrice !== currentMaxPrice
+) {
+  setPreviousFilterParams({
+    category: currentCategory,
+    minPrice: currentMinPrice,
+    maxPrice: currentMaxPrice,
+  });
+  setCategory(currentCategory);
+  setMinPrice(currentMinPrice);
+  setMaxPrice(currentMaxPrice);
+}
 
     const activeFilterCount =
         Number(Boolean(category)) +
