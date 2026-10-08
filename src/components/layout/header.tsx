@@ -96,7 +96,7 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group relative py-2 font-mono text-[0.69rem] font-medium tracking-[0.14em] text-[var(--text-secondary)] transition-colors duration-300 hover:text-[var(--text-primary)]"
+                className="group relative py-2 font-mono text-[0.8rem] font-medium tracking-[0.14em] text-[var(--text-secondary)] transition-colors duration-300 hover:text-[var(--text-primary)]"
               >
                 {item.label}
 
@@ -296,7 +296,7 @@ export function Header() {
                   <Link
                     href="/wishlist"
                     onClick={closeMobileMenu}
-                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.8rem] font-medium tracking-[0.12em] text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
                   >
                     WISHLIST
                   </Link>
@@ -304,7 +304,7 @@ export function Header() {
                   <Link
                     href="/account"
                     onClick={closeMobileMenu}
-                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
+                    className="flex h-14 items-center justify-center rounded-full border border-[var(--border-medium)] font-mono text-[0.8rem] font-medium tracking-[0.12em] text-[var(--text-primary)] transition-all duration-300 hover:border-[var(--accent)] hover:bg-[var(--surface-hover)]"
                   >
                     ACCOUNT
                   </Link>
@@ -313,7 +313,7 @@ export function Header() {
                 <Link
                   href="/cart"
                   onClick={closeMobileMenu}
-                  className="mt-3 flex h-14 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-[0.68rem] font-medium tracking-[0.12em] text-white transition-all duration-300 hover:bg-[var(--accent-hover)]"
+                  className="mt-3 flex h-14 items-center justify-center rounded-full bg-[var(--accent)] font-mono text-[0.8rem] font-medium tracking-[0.12em] text-white transition-all duration-300 hover:bg-[var(--accent-hover)]"
                 >
                   CART
 

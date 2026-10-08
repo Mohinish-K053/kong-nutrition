@@ -124,8 +124,8 @@
   --font-mono: var(--font-dm-mono);
 
   /* Type scale */
-  --text-xs: 0.78rem;
-  --text-sm: 0.9rem;
+  --text-xs: 0.9rem;
+  --text-sm: 1rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.35rem;
@@ -316,7 +316,7 @@ small {
 
 .text-eyebrow {
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.16em;
@@ -331,7 +331,7 @@ small {
 
 .kong-eyebrow {
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.18em;
@@ -346,7 +346,7 @@ small {
 
 .kong-technical {
   font-family: var(--font-mono), monospace;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   line-height: 1.4;
   letter-spacing: 0.08em;
 }
@@ -1110,12 +1110,12 @@ button:disabled {
   }
 
   .kong-eyebrow {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     letter-spacing: 0.15em;
   }
 
   .kong-technical {
-    font-size: 0.74rem;
+    font-size: 0.86rem;
   }
 }
 
@@ -1124,6 +1124,12 @@ button:disabled {
    30. REDUCED MOTION
    ============================================================ */
 
+/* Improve legibility for legacy fixed-size micro labels across the site. */
+[class*="text-[7px]"] { font-size: 10px !important; }
+[class*="text-[8px]"] { font-size: 11px !important; }
+[class*="text-[9px]"] { font-size: 12px !important; }
+[class*="text-[10px]"] { font-size: 13px !important; }
+[class*="text-[11px]"] { font-size: 14px !important; }
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
