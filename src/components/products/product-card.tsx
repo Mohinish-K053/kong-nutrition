@@ -295,8 +295,8 @@ export function ProductCard({
                             OUT OF STOCK
                         </span>
                     ) : isInventoryUnconfirmed ? (
-                        <span className="absolute bottom-4 left-4 z-20 rounded-full border border-[var(--kong-copper)]/25 bg-[rgba(245,241,234,0.94)] px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-[var(--kong-copper-dark)] backdrop-blur-md">
-                            AVAILABILITY UNCONFIRMED
+                        <span className="absolute bottom-4 left-4 z-20 rounded-full border border-[var(--kong-plum)]/15 bg-[rgba(245,241,234,0.94)] px-3 py-1.5 font-mono text-[9px] font-medium uppercase tracking-[0.1em] text-[var(--kong-plum)] backdrop-blur-md">
+                            OUT OF STOCK
                         </span>
                     ) : null}
 
@@ -432,11 +432,11 @@ export function ProductCard({
                         <p className="mt-2 font-mono text-[9px] font-medium uppercase tracking-[0.08em]">
                             {isOutOfStock ? (
                                 <span className="text-[var(--kong-error)]">
-                                    Currently unavailable
+                                    Out of stock
                                 </span>
                             ) : isInventoryUnconfirmed ? (
-                                <span className="text-[var(--kong-muted)]">
-                                    Availability unconfirmed
+                                <span className="text-[var(--kong-error)]">
+                                    Out of stock
                                 </span>
                             ) : (
                                 <span className="text-[var(--kong-success)]">
@@ -457,9 +457,7 @@ export function ProductCard({
 
                     {/* ACTION */}
                     {isInventoryUnconfirmed ? (
-                        <span className="mt-4 inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--kong-stone-light)] px-4 font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--kong-muted)]">
-                            Unavailable
-                        </span>
+                        <span className="mt-4 inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--kong-stone-light)] px-4 font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--kong-muted)]">Out of stock</span>
                     ) : isOutOfStock ? (
                         <span className="mt-4 inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--kong-stone-light)] px-4 font-mono text-[9px] uppercase tracking-[0.1em] text-[var(--kong-muted)]">
                             Out of stock
